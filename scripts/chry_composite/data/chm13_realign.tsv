@@ -1,48 +1,96 @@
-sample	grch38_region	chm13_destination	reads
-NA12878	centromeric_satellite	acrocentric	1780
-NA12878	centromeric_satellite	chrY_MAPQ30	1077
-NA12878	centromeric_satellite	other_autosome	959
-NA12878	centromeric_satellite	chrY_lowMAPQ	266
-NA12878	centromeric_satellite	unmapped	41
-NA12878	centromeric_satellite	chrX	2
-NA12878	other_MSY	chrY_MAPQ30	5929
-NA12878	other_MSY	chrY_lowMAPQ	138
-NA12878	other_MSY	other_autosome	57
-NA12878	other_MSY	chrX	31
-NA12878	other_MSY	unmapped	30
-NA12878	other_MSY	acrocentric	24
-NA12878	proximal_PAR2_satellite	acrocentric	8668
-NA12878	proximal_PAR2_satellite	chrY_lowMAPQ	994
-NA12878	proximal_PAR2_satellite	chrY_MAPQ30	132
-NA12878	proximal_PAR2_satellite	other_autosome	116
-NA12878	proximal_PAR2_satellite	unmapped	45
-NA12878	proximal_PAR2_satellite	chrX	5
-NA12878	X-transposed	chrX	1885
-NA12878	X-transposed	chrY_MAPQ30	1362
-NA12878	X-transposed	chrY_lowMAPQ	197
-NA12878	X-transposed	other_autosome	35
-NA12878	X-transposed	unmapped	23
-NA12878	X-transposed	acrocentric	2
-NA12879	centromeric_satellite	acrocentric	1144
-NA12879	centromeric_satellite	other_autosome	979
-NA12879	centromeric_satellite	chrY_MAPQ30	751
-NA12879	centromeric_satellite	chrY_lowMAPQ	144
-NA12879	centromeric_satellite	unmapped	57
-NA12879	other_MSY	chrY_MAPQ30	4093
-NA12879	other_MSY	chrY_lowMAPQ	114
-NA12879	other_MSY	other_autosome	46
-NA12879	other_MSY	chrX	42
-NA12879	other_MSY	unmapped	39
-NA12879	other_MSY	acrocentric	11
-NA12879	proximal_PAR2_satellite	acrocentric	8696
-NA12879	proximal_PAR2_satellite	chrY_lowMAPQ	619
-NA12879	proximal_PAR2_satellite	other_autosome	95
-NA12879	proximal_PAR2_satellite	unmapped	89
-NA12879	proximal_PAR2_satellite	chrY_MAPQ30	43
-NA12879	proximal_PAR2_satellite	chrX	8
-NA12879	X-transposed	chrX	984
-NA12879	X-transposed	chrY_MAPQ30	750
-NA12879	X-transposed	chrY_lowMAPQ	94
-NA12879	X-transposed	other_autosome	18
-NA12879	X-transposed	unmapped	10
-NA12879	X-transposed	acrocentric	1
+sample	grch38_region	grch38_mapq	chm13_destination	reads
+NA12878	centromeric_satellite	below30	acrocentric	27978
+NA12878	centromeric_satellite	below30	other_autosome	20071
+NA12878	centromeric_satellite	below30	unmapped	2606
+NA12878	centromeric_satellite	below30	chrY_lowMAPQ	1794
+NA12878	centromeric_satellite	below30	chrY_MAPQ30	245
+NA12878	centromeric_satellite	below30	chrX	21
+NA12878	centromeric_satellite	MAPQ30	acrocentric	1788
+NA12878	centromeric_satellite	MAPQ30	chrY_MAPQ30	1046
+NA12878	centromeric_satellite	MAPQ30	other_autosome	956
+NA12878	centromeric_satellite	MAPQ30	chrY_lowMAPQ	283
+NA12878	centromeric_satellite	MAPQ30	unmapped	50
+NA12878	centromeric_satellite	MAPQ30	chrX	2
+NA12878	other_MSY	below30	chrY_lowMAPQ	5097
+NA12878	other_MSY	below30	other_autosome	3424
+NA12878	other_MSY	below30	chrX	935
+NA12878	other_MSY	below30	unmapped	891
+NA12878	other_MSY	below30	acrocentric	647
+NA12878	other_MSY	below30	chrY_MAPQ30	301
+NA12878	other_MSY	MAPQ30	chrY_MAPQ30	5915
+NA12878	other_MSY	MAPQ30	chrY_lowMAPQ	146
+NA12878	other_MSY	MAPQ30	other_autosome	57
+NA12878	other_MSY	MAPQ30	chrX	33
+NA12878	other_MSY	MAPQ30	unmapped	33
+NA12878	other_MSY	MAPQ30	acrocentric	25
+NA12878	proximal_PAR2_satellite	below30	acrocentric	24844
+NA12878	proximal_PAR2_satellite	below30	chrY_lowMAPQ	11340
+NA12878	proximal_PAR2_satellite	below30	other_autosome	823
+NA12878	proximal_PAR2_satellite	below30	unmapped	550
+NA12878	proximal_PAR2_satellite	below30	chrY_MAPQ30	239
+NA12878	proximal_PAR2_satellite	below30	chrX	5
+NA12878	proximal_PAR2_satellite	MAPQ30	acrocentric	8672
+NA12878	proximal_PAR2_satellite	MAPQ30	chrY_lowMAPQ	990
+NA12878	proximal_PAR2_satellite	MAPQ30	chrY_MAPQ30	134
+NA12878	proximal_PAR2_satellite	MAPQ30	other_autosome	114
+NA12878	proximal_PAR2_satellite	MAPQ30	unmapped	45
+NA12878	proximal_PAR2_satellite	MAPQ30	chrX	5
+NA12878	X-transposed	below30	chrX	12878
+NA12878	X-transposed	below30	chrY_lowMAPQ	8348
+NA12878	X-transposed	below30	other_autosome	1733
+NA12878	X-transposed	below30	chrY_MAPQ30	956
+NA12878	X-transposed	below30	unmapped	337
+NA12878	X-transposed	below30	acrocentric	259
+NA12878	X-transposed	MAPQ30	chrX	1894
+NA12878	X-transposed	MAPQ30	chrY_MAPQ30	1330
+NA12878	X-transposed	MAPQ30	chrY_lowMAPQ	210
+NA12878	X-transposed	MAPQ30	other_autosome	44
+NA12878	X-transposed	MAPQ30	unmapped	26
+NA12879	centromeric_satellite	below30	acrocentric	25883
+NA12879	centromeric_satellite	below30	other_autosome	21222
+NA12879	centromeric_satellite	below30	unmapped	3065
+NA12879	centromeric_satellite	below30	chrY_lowMAPQ	1582
+NA12879	centromeric_satellite	below30	chrY_MAPQ30	199
+NA12879	centromeric_satellite	below30	chrX	26
+NA12879	centromeric_satellite	MAPQ30	acrocentric	1155
+NA12879	centromeric_satellite	MAPQ30	other_autosome	968
+NA12879	centromeric_satellite	MAPQ30	chrY_MAPQ30	729
+NA12879	centromeric_satellite	MAPQ30	chrY_lowMAPQ	157
+NA12879	centromeric_satellite	MAPQ30	unmapped	65
+NA12879	centromeric_satellite	MAPQ30	chrX	1
+NA12879	other_MSY	below30	chrY_lowMAPQ	4024
+NA12879	other_MSY	below30	other_autosome	3338
+NA12879	other_MSY	below30	unmapped	872
+NA12879	other_MSY	below30	chrX	782
+NA12879	other_MSY	below30	acrocentric	652
+NA12879	other_MSY	below30	chrY_MAPQ30	206
+NA12879	other_MSY	MAPQ30	chrY_MAPQ30	4072
+NA12879	other_MSY	MAPQ30	chrY_lowMAPQ	129
+NA12879	other_MSY	MAPQ30	other_autosome	50
+NA12879	other_MSY	MAPQ30	chrX	43
+NA12879	other_MSY	MAPQ30	unmapped	42
+NA12879	other_MSY	MAPQ30	acrocentric	9
+NA12879	proximal_PAR2_satellite	below30	acrocentric	23467
+NA12879	proximal_PAR2_satellite	below30	chrY_lowMAPQ	7178
+NA12879	proximal_PAR2_satellite	below30	other_autosome	826
+NA12879	proximal_PAR2_satellite	below30	unmapped	581
+NA12879	proximal_PAR2_satellite	below30	chrY_MAPQ30	134
+NA12879	proximal_PAR2_satellite	below30	chrX	2
+NA12879	proximal_PAR2_satellite	MAPQ30	acrocentric	8676
+NA12879	proximal_PAR2_satellite	MAPQ30	chrY_lowMAPQ	638
+NA12879	proximal_PAR2_satellite	MAPQ30	other_autosome	96
+NA12879	proximal_PAR2_satellite	MAPQ30	unmapped	89
+NA12879	proximal_PAR2_satellite	MAPQ30	chrY_MAPQ30	43
+NA12879	proximal_PAR2_satellite	MAPQ30	chrX	8
+NA12879	X-transposed	below30	chrX	11898
+NA12879	X-transposed	below30	chrY_lowMAPQ	8151
+NA12879	X-transposed	below30	other_autosome	1691
+NA12879	X-transposed	below30	chrY_MAPQ30	655
+NA12879	X-transposed	below30	unmapped	424
+NA12879	X-transposed	below30	acrocentric	221
+NA12879	X-transposed	MAPQ30	chrX	984
+NA12879	X-transposed	MAPQ30	chrY_MAPQ30	711
+NA12879	X-transposed	MAPQ30	chrY_lowMAPQ	130
+NA12879	X-transposed	MAPQ30	other_autosome	20
+NA12879	X-transposed	MAPQ30	unmapped	11
+NA12879	X-transposed	MAPQ30	acrocentric	1

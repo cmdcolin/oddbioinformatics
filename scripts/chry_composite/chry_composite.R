@@ -4,7 +4,7 @@
 #   A  chrY ideogram with the regions where XX samples get reads
 #   B  chrY depth for NA12882 (XY) and NA12878 (XX), with their PAR1 reads
 #      realigned to a reference that keeps chrY PAR
-#   C  where NA12878's MAPQ >= 30 chrY reads go when realigned to T2T-CHM13
+#   C  where NA12878's chrY reads go when realigned to T2T-CHM13
 #   D  depth across the MSY, which separates XX from XY samples
 #
 # Samples are CEPH pedigree 1463 from the Platinum Pedigree Consortium, DRAGEN
@@ -139,6 +139,7 @@ REGION_LAB <- c(`X-transposed` = "X-transposed region", centromeric_satellite = 
                 proximal_PAR2_satellite = "beta satellite near PAR2", other_MSY = "rest of the MSY")
 re <- read.delim(file.path(DATA, "chm13_realign.tsv")) %>%
   filter(sample == "NA12878") %>%
+  group_by(grch38_region, chm13_destination) %>% summarise(reads = sum(reads), .groups = "drop") %>%
   mutate(dest = factor(DEST[chm13_destination], levels = rev(DEST)),
          region = factor(REGION_LAB[grch38_region], levels = rev(REGION_LAB))) %>%
   group_by(region) %>% mutate(pct = 100 * reads / sum(reads), n = sum(reads)) %>% ungroup()
@@ -149,7 +150,7 @@ pC <- ggplot(re, aes(pct, region, fill = dest)) +
             inherit.aes = FALSE, hjust = 0, size = 3.3, colour = INK2) +
   scale_fill_manual(values = DEST_COL, breaks = unname(DEST), name = NULL) +
   scale_x_continuous(limits = c(0, 112), breaks = c(0, 50, 100), expand = c(0, 0)) +
-  labs(title = "C · NA12878's MAPQ >= 30 chrY reads realigned to T2T-CHM13",
+  labs(title = "C · NA12878's chrY reads realigned to T2T-CHM13",
        subtitle = "by GRCh38 region · % of reads by CHM13 destination · read count at right",
        x = NULL, y = NULL) +
   base_theme +

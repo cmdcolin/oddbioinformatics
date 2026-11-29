@@ -235,17 +235,17 @@ and b37 [(NCBI)](https://www.ncbi.nlm.nih.gov/nuccore/NC_012920)
 
 ## Alignment
 
-### Reads from chrX and acrocentric satellites align to chrY in XX samples
+### XX samples get reads aligned to chrY
 
-Standard references include chrY whatever the sample's sex, so an aligner places
-some reads from an XX sample there. NA12878 (XX) has 156,293 reads on GRCh38
-chrY, 3% of NA12882's (XY). Realigned to T2T-CHM13, which assembles the
-satellite arrays on the acrocentric short arms, 57% of the MAPQ >= 30 reads move
-to chrX or an autosome. 36% still align to chrY at MAPQ >= 30, from a source
-not established. Pipelines infer sex from depth across the male-specific
-region, 0.004x for NA12878 against 0.35-0.50x for the XY samples in its
-pedigree, or align XX samples to a reference without chrY.
-[docs/chrY.md](docs/chrY.md) has the numbers
+NA12878, an XX sample, has 150,120 reads aligned to GRCh38 chrY, which a sex
+check counting chrY reads or a variant caller run over every contig will pick
+up. Realigned to T2T-CHM13, 71% move to chrX or to satellite arrays on the
+acrocentric chromosomes that GRCh38 leaves unassembled. Most of the rest are
+ambiguous between copies; the few in the male-specific region vary about
+50-fold between sequencing runs of NA12878. Pipelines infer sex from X
+heterozygosity (peddy, `plink --check-sex`) or male-specific depth, then align
+XX samples to a reference with chrY masked or call chrX and chrY as haploid in
+XY samples. [docs/chrY.md](docs/chrY.md) has the numbers and sources
 [(Webster et al. 2019)](https://academic.oup.com/gigascience/article/8/7/giz074/5530326)
 
 ### STAR writes MAPQ 255 for uniquely mapped reads

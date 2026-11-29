@@ -1,0 +1,7 @@
+sample	run	msy_reads	auto_reads	depth_ratio	mate_chrY	mate_elsewhere	mate_unmapped
+NA12878	Platinum Pedigree, Illumina, DRAGEN v4.2.4	3019	241600	0.00179	2992	27	0
+NA12878	NHGRI 300x, Illumina, novoalign	728	2119836	0.00005	611	117	0
+NA12878	10x Genomics linked reads, Long Ranger 2.1	18726	1160101	0.00231	15717	2921	88
+NA12878	Element AVITI, standard insert	487	660365	0.00011	371	116	0
+NA12878	Element AVITI, long insert	125	285327	0.00006	59	66	0
+NA12882	Platinum Pedigree, Illumina, DRAGEN v4.2.4	652201	265190	0.35134	651383	818	0

@@ -1,3 +1,4 @@
 .claude
 node_modules
 yarn.lock
+scripts/chry_composite/work

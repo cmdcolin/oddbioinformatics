@@ -1,26 +1,42 @@
 # chrY-aligned reads in XX samples
 
-Standard human references include chrY, so an aligner places some reads from an
-XX sample there. This page measures where those reads come from in NA12878 and
-which checks tell XX from XY anyway. Counts come from the Platinum Pedigree
-Consortium's DRAGEN v4.2.4 GRCh38 BAMs and are reproducible from
-[`scripts/chry_composite`](../scripts/chry_composite).
+Sequencing breaks a genome into millions of short fragments, called reads, and
+software places each read where it best matches a reference genome. The standard
+human reference contains both an X and a Y. Parts of the Y closely resemble the
+X, and other parts resemble repeats on other chromosomes that the reference
+leaves out. Reads from those parts of an XX genome can be placed on the Y. A
+real Y gives even coverage along its whole length; misplaced reads pile up in a
+few similar-looking stretches.
 
-Depth below is relative to the autosomal mean, so one copy of a chromosome is
-0.5x.
+In software terms:
+
+- **What goes wrong.** NA12878, an XX sample, has about 150,000 reads on chrY. A
+  sex check that counts chrY reads sees them, and a variant caller run over
+  every contig treats them as chrY evidence
+- **Why.** 71% of those reads come from chrX or from satellite repeats that
+  GRCh38 assembles on chrY but not on the acrocentric chromosomes. The few reads
+  in the male-specific region (MSY) vary about 50-fold between sequencing runs
+  of NA12878, so they come from the run, not the genome
+- **What pipelines do.** Infer sex from X heterozygosity or MSY depth, then use
+  a sex-specific reference or haploid calling. See the last section
+
+Counts come from the Platinum Pedigree Consortium's DRAGEN v4.2.4 GRCh38 BAMs
+unless noted, and are reproducible from
+[`scripts/chry_composite`](../scripts/chry_composite). Depth is relative to the
+autosomal mean, so one copy of a chromosome is 0.5x.
 
 ## NA12878's chrY-aligned reads by region of GRCh38
 
-NA12878 (XX) has 156,293 reads aligned to chrY, 23,798 of them at MAPQ >= 30.
-NA12882 (XY), NA12878's son, has 4,941,948. The PARs are masked on chrY in this
-reference, so no reads land there.
+NA12878 (XX) has 150,120 primary reads aligned to chrY, about 3% as many as
+NA12882 (XY), NA12878's son. The PARs are masked on chrY in this reference, so
+no reads land there.
 
-| GRCh38 chrY region                              | all reads | MAPQ >= 30 |
-| ----------------------------------------------- | --------- | ---------- |
-| X-transposed region, 3.05-6.23 Mb               | 28,298    | 3,504      |
-| centromeric beta satellite, 10.0-12.5 Mb        | 61,572    | 4,125      |
-| beta satellite proximal to PAR2, 56.67-56.89 Mb | 48,351    | 9,960      |
-| rest of the male-specific region (MSY)          | 18,072    | 6,209      |
+| GRCh38 chrY region                              | primary reads | MAPQ >= 30 |
+| ----------------------------------------------- | ------------- | ---------- |
+| X-transposed region, 3.05-6.23 Mb               | 28,015        | 3,504      |
+| centromeric beta satellite, 10.0-12.5 Mb        | 56,840        | 4,125      |
+| beta satellite proximal to PAR2, 56.67-56.89 Mb | 47,761        | 9,960      |
+| rest of the MSY                                 | 17,504        | 6,209      |
 
 The X-transposed region is ~99% identical to Xq21. Across the unique sequence of
 the MSY, NA12882 has 0.49x and NA12878 0.0039x.
@@ -30,27 +46,44 @@ the MSY, NA12882 has 0.49x and NA12878 0.0039x.
 ## Realignment of NA12878's chrY reads to T2T-CHM13
 
 CHM13v2 assembles the satellite arrays on the acrocentric short arms that GRCh38
-leaves as N, and its chrY comes from HG002. Realigning NA12878's MAPQ >= 30 chrY
-reads to it with minimap2 (`chm13_realign.sh`):
+leaves as N, and its chrY comes from HG002. Realigning NA12878's chrY reads to
+it with minimap2 (`chm13_realign.sh`):
 
-| GRCh38 chrY region              | reads | moved to chrX or an autosome | still chrY at MAPQ >= 30 |
-| ------------------------------- | ----- | ---------------------------- | ------------------------ |
-| X-transposed region             | 3,504 | 55%, almost all chrX         | 39%                      |
-| centromeric beta satellite      | 4,125 | 66%, mostly acrocentrics     | 26%                      |
-| beta satellite proximal to PAR2 | 9,960 | 88%, mostly chr21 and chr22  | 1%                       |
-| rest of the MSY                 | 6,209 | 2%                           | 95%                      |
+| GRCh38 chrY region              | reads  | to chrX or an autosome      | chrY, MAPQ < 30 | chrY, MAPQ >= 30 |
+| ------------------------------- | ------ | --------------------------- | --------------- | ---------------- |
+| X-transposed region             | 28,015 | 60%, mostly chrX            | 30%             | 8%               |
+| centromeric beta satellite      | 56,840 | 89%, mostly acrocentrics    | 4%              | 2%               |
+| beta satellite proximal to PAR2 | 47,761 | 72%, mostly chr21 and chr22 | 26%             | 1%               |
+| rest of the MSY                 | 17,504 | 29%                         | 30%             | 36%              |
 
-In total 8,500 of the 23,798 reads (36%) still align to chrY at MAPQ >= 30, and
-5,637 of 18,827 (30%) for NA12879, NA12878's XX daughter. Most of them, 5,929
-for NA12878, are in the MSY. Their source is not established here. Candidates
-include male DNA in the library and index hopping on the sequencing run, neither
-of which is tested.
+In total 71% move to chrX or an autosome, 19% stay on chrY at MAPQ < 30, where
+CHM13 still cannot tell the copies apart, and 3% are unmapped. 10,166 reads (7%)
+stay on chrY at MAPQ >= 30, 6,216 of them in the MSY. The next section shows
+that the MSY level depends on the sequencing run. NA12879, NA12878's XX
+daughter, gives 75% and 5%.
 
 ![chrY regions with reads in NA12878, their destinations on T2T-CHM13, and MSY depth by sample](../img/chry_composite.png)
 
+## MSY reads in NA12878 by sequencing run
+
+MAPQ >= 30 reads in chrY:13-20 Mb, relative to chr20:31-32 Mb and expressed as a
+percentage of NA12882's ratio (`msy_runs.sh`):
+
+| NA12878 run                                | MSY reads | % of an XY sample's depth | mate on chrY |
+| ------------------------------------------ | --------- | ------------------------- | ------------ |
+| Platinum Pedigree, Illumina, DRAGEN v4.2.4 | 3,019     | 0.51%                     | 99%          |
+| 10x Genomics linked reads, Long Ranger 2.1 | 18,726    | 0.66%                     | 84%          |
+| Element AVITI, standard insert, GIAB       | 487       | 0.031%                    | 76%          |
+| Element AVITI, long insert, GIAB           | 125       | 0.017%                    | 47%          |
+| NHGRI 300x, Illumina, novoalign            | 728       | 0.014%                    | 84%          |
+
+The same cell line gives 0.014-0.66%, so the level depends on the run. Male DNA
+in the library or index hopping from male samples on the same flow cell would do
+this; the data here do not say which.
+[(GIAB HG001 data)](https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data/NA12878/)
+
 ## chrY depth by sample in one pedigree
 
-The Platinum Pedigree Consortium aligned NA12878's family with one pipeline.
 NA12882 and NA12886 carry the Y of NA12889, their paternal grandfather.
 
 ![chrY read depth for NA12878, NA12879, NA12882 and NA12889](../img/chry_family.png)
@@ -71,30 +104,25 @@ NA12879 shares 97.7% of NA12878's non-reference alleles and NA12882 and NA12886
 
 [(Platinum Pedigree Consortium)](https://github.com/Platinum-Pedigree-Consortium/Platinum-Pedigree-Datasets)
 
-## MSY consensus identity between NA12878 and XY samples
+## How pipelines handle chrY in XX samples
 
-Over chrY:13-20 Mb, at positions where both samples have reads:
-
-| comparison                          | % identical | differing positions |
-| ----------------------------------- | ----------- | ------------------- |
-| NA12882 and NA12889, same Y lineage | 99.9989%    | 6                   |
-| NA12882 and NA12891, unrelated Ys   | 99.9864%    | 72                  |
-| NA12878 (XX) and NA12882            | 99.8375%    | 887                 |
-| NA12878 (XX) and NA12891            | 99.8317%    | 893                 |
-
-NA12878 has reads at only 8% of positions in the window, and is no closer to
-NA12882's Y than to NA12891's, so identity over covered positions does not
-indicate a Y.
-
-## Methods that separate XX from XY despite chrY-aligned reads
-
-- **Depth across the MSY.** Across its unique sequence the XX samples have
-  0.003-0.004x and the XY samples 0.35-0.50x
+- **Sex from X heterozygosity.** peddy compares reported sex with genotypes on
+  the non-PAR X [(peddy)](https://peddy.readthedocs.io/en/latest/output.html).
+  `plink --check-sex` calls female below an X inbreeding coefficient of 0.2 and
+  male above 0.8, optionally adding chrY call counts
+  [(PLINK 1.9)](https://www.cog-genomics.org/plink/1.9/basic_stats#check_sex)
+  [(PLINK 2)](https://www.cog-genomics.org/plink/2.0/basic_stats#check_sex)
+- **Sex from MSY depth.** XYalign compares chromosome-wide depth and mapping
+  quality. In the pedigree above the XX samples have 0.003-0.004x across the MSY
+  and the XY samples 0.35-0.50x
+- **A sex-specific reference.** XYalign hard-masks chrY with N in the reference
+  used for XX samples, and recommends masking the chrY PARs for XY samples
+  [(Webster et al. 2019)](https://academic.oup.com/gigascience/article/8/7/giz074/5530326)
 - **PAR-masked analysis sets.** Masking PAR on chrY keeps PAR reads on chrX
   [(NCBI README)](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/000/001/405/GCA_000001405.15_GRCh38/seqs_for_alignment_pipelines.ucsc_ids/README_analysis_sets.txt)
-- **MAPQ and region filters.** Excluding the X-transposed region and the
-  satellite blocks removes 74% of NA12878's MAPQ >= 30 chrY reads
-- **A sex-specific reference.** Aligning XX samples to a reference without chrY
-  [(Webster et al. 2019)](https://academic.oup.com/gigascience/article/8/7/giz074/5530326)
-- **T2T-CHM13.** Its assembled acrocentric arrays take 82% of NA12878's MAPQ >=
-  30 satellite reads off chrY
+- **Haploid calling for XY samples.** DeepVariant takes
+  `--haploid_contigs chrX,chrY` and `--par_regions_bed` and removes heterozygous
+  calls outside the PARs
+  [(DeepVariant)](https://github.com/google/deepvariant/blob/r1.6/docs/deepvariant-haploid-support.md)
+- **T2T-CHM13.** Realigned to it, 71% of NA12878's chrY reads move to chrX or an
+  autosome
