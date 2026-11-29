@@ -45,6 +45,13 @@ ends up off by one in whichever direction nobody checked.
 
 [(rtracklayer)](https://bioconductor.org/packages/release/bioc/html/rtracklayer.html)
 
+Some tools mix the two halves. AGC, the compressed archive format used to
+distribute collections of human assemblies such as OpenHGL, takes region strings
+that are 0-based and closed, so `ctg:0-99` is the first 100 bases. The same
+region is `ctg:1-100` for `samtools faidx` and `ctg 0 100` in BED.
+
+[(OpenHGL)](https://github.com/lh3/OpenHGL)
+
 ### chr1 or 1, chrM or MT
 
 The same chromosome has a different name in each source: UCSC calls it `chr1`,
@@ -458,6 +465,31 @@ autosomes and X of one individual plus the Y of another.
 
 [(Nurk et al. 2022)](https://doi.org/10.1126/science.abj6987)
 [(Rhie et al. 2023)](https://doi.org/10.1038/s41586-023-06457-y)
+
+### Reference assemblies inherit cell-line artifacts
+
+The Human Pangenome Reference Consortium's samples are mostly 1000 Genomes
+lymphoblastoid cell lines, immortalized with Epstein-Barr virus and grown for
+years, so an assembly contains changes that arose in the cell line as well as
+the person's genome. HPRC's notes on its release 2 samples list:
+
+- **EBV in a chromosome.** The HG02738 and NA19159 assemblies had EBV sequence
+  joined to the end of a contig, in HG02738's case on chr14q, possibly near the
+  IGH locus, and HPRC cut it out of the released assemblies because it could not
+  tell a real integration from a cell-line artifact
+- **A lost Y.** HG02145 has about 10x coverage on chrY against about 35x
+  elsewhere, probably because some cells in the line have lost the Y
+- **Translocations and mutations.** NA18612 was left out over a chr16-chr17
+  translocation that may have arisen in culture, and HG02683 over a large number
+  of de novo variants and a RAD51 mutation in its cell line
+- **A suspected misassembly.** HG00272 has a large chrX inversion, so it is in
+  the release but left out of the pangenome graph
+
+CHM13 also shares its chrY with HG002, because T2T-CHM13v2.0 took HG002's Y to
+fill in a cell line that has none, so a panel containing both has the same Y
+twice [(OpenHGL)](https://github.com/lh3/OpenHGL).
+
+[(HPRC noteworthy samples)](https://github.com/human-pangenomics/hprc_intermediate_assembly/blob/main/data_tables/sample/noteworthy_samples.md)
 
 ### The mitochondrial reference keeps an N for numbering
 
