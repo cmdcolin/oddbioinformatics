@@ -72,9 +72,12 @@ whose value is not 0.
 
 ### GTF leaves the stop codon out of the CDS, GFF3 includes it
 
-In GTF the stop codon is not part of the CDS feature, and in GFF3 it is. The
-last CDS segment of OR4F5 (ENST00000641515, NM_001005484) in the GRCh38 files
-from three sources:
+In GTF the stop codon is not part of the CDS feature, and in GFF3 it is. The GTF
+2.2 spec says so directly: "Unlike Genbank annotation, the stop codon is not
+included in the CDS for the terminal exon." It also excludes the stop codon from
+the `3UTR` feature, so in GTF those three bases belong to neither the coding
+sequence nor the UTR. The last CDS segment of OR4F5 (ENST00000641515,
+NM_001005484) in the GRCh38 files from three sources:
 
 ```
 GENCODE v47 GTF    chr1          CDS  69037  70005
