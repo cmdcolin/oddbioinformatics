@@ -12,6 +12,8 @@ Figures keep the licenses of their original sources; the text is CC0
 - 0-based, half-open: BED, BAM, BCF, 2bit, and the htslib/pysam APIs
 - 1-based, closed: GFF3, GTF, SAM, VCF, wig, and the locstrings people type into
   genome browsers
+- 0-based, closed: AGC region strings, so `ctg:0-99` is the first 100 bases
+  [(OpenHGL)](https://github.com/lh3/OpenHGL)
 
 ![The same four bases as BED 2-6 and as GFF 3-6](img/coordinates.svg)
 
@@ -19,19 +21,19 @@ One feature is `chr1 100 200` in BED and `chr1 101 200` in GFF. samtools uses
 both at once: 1-based region strings on its command line, a 0-based C API
 underneath. Bioconductor's GRanges is 1-based, so rtracklayer's import() quietly
 adds 1 to every BED start, and logic ported between R and Python comes out off
-by one. AGC, the archive format OpenHGL ships in, is 0-based and closed:
-`ctg:0-99` is the first 100 bases.
+by one.
 
 [(UCSC blog)](https://genome-blog.gi.ucsc.edu/blog/2016/12/12/the-ucsc-genome-browser-coordinate-counting-systems/)
 [(rtracklayer)](https://bioconductor.org/packages/release/bioc/html/rtracklayer.html)
-[(OpenHGL)](https://github.com/lh3/OpenHGL)
 
 ### chr1 or 1, chrM or MT
 
-UCSC says `chr1`, Ensembl and b37 say `1`, RefSeq says `NC_000001.11`, and the
-mitochondrion is `chrM` or `MT`. Intersecting a `chr1` BED with a `1` BAM
-usually finds zero overlaps and reports no error.
-[(Conversion tables)](https://github.com/dpryan79/ChromosomeMappings)
+- UCSC: `chr1`, `chrM`
+- Ensembl and GRCh37 "b37": `1`, `MT`
+- NCBI RefSeq: `NC_000001.11`
+
+Intersecting a `chr1` BED with a `1` BAM usually finds zero overlaps and reports
+no error. [(Conversion tables)](https://github.com/dpryan79/ChromosomeMappings)
 
 ### GFF phase is not reading frame
 
