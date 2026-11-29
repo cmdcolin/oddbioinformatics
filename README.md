@@ -156,6 +156,22 @@ genome. A tool that uppercases its input discards the repeat annotation without
 a warning, and a tool that treats lowercase as masked skips those bases
 [(UCSC FAQ)](https://genome.ucsc.edu/FAQ/FAQdownloads.html)
 
+### FASTQ has two quality offsets
+
+Each quality character in a FASTQ file is a Phred score plus an ASCII offset.
+Sanger and Illumina 1.8 onward add 33, so `I` is quality 40, while Illumina 1.3
+to 1.7 added 64, so `h` is quality 40. Which offset a file uses has to be
+guessed from the range of characters in it. Read a Phred+64 file as Phred+33 and
+every base gains 31 points of quality; read it the other way and the scores go
+negative. Illumina pipelines before 1.3 wrote Solexa scores, a log-odds of error
+that goes down to -5, with the same offset of 64.
+
+`@` is ASCII 64, quality 31 under Phred+33, so a quality line can start with the
+same character as a record header. A parser that finds records by looking for
+lines that start with `@` splits records in the wrong place.
+
+[(Cock et al. 2010)](https://doi.org/10.1093/nar/gkp1137)
+
 ### The `*` allele in VCF
 
 An ALT allele of `*` is not a base and not a variant of its own. It means "on
@@ -192,6 +208,27 @@ of the reference against everything else. GATK writes it as `<NON_REF>`.
 
 [(VCF spec)](https://samtools.github.io/hts-specs/VCFv4.3.pdf)
 
+### One indel, several VCF records
+
+An indel inside a repeat can be written at any position in the repeat. With
+`TCACACAG` at chr1:100-107, inserting one more `CA` gives `TCACACACAG`, and each
+of these records describes that insertion:
+
+```
+chr1    100  T  TCA
+chr1    102  A  ACA
+chr1    104  A  ACA
+chr1    106  A  ACA
+```
+
+Two callers, or one caller run on two samples, can write the same insertion at
+different positions, and a comparison that matches records on position and
+alleles reports two different variants. `bcftools norm -f ref.fa` left-aligns
+each indel and trims it to the shortest representation, here the record at 100,
+so normalize both files before comparing them.
+
+[(Tan et al. 2015)](https://doi.org/10.1093/bioinformatics/btv112)
+
 ### Humongous chromosomes
 
 Chromosomes keep outgrowing the formats built to hold them. Wheat chromosomes
@@ -219,6 +256,21 @@ stores alignments as a list of differences from the reference, so it needs no
 such workaround.
 
 [(SAM spec)](https://samtools.github.io/hts-specs/SAMv1.pdf)
+
+### Excel turns genes into dates
+
+Excel converts gene symbols that look like dates when it opens a file, so SEPT2
+becomes 2-Sep and MARCH1 becomes 1-Mar, and it converts RIKEN clone IDs such as
+2310009E13 into numbers in scientific notation. A scan of supplementary files
+found the errors in about a fifth of papers with Excel gene lists
+[(Ziemann et al. 2016)](https://doi.org/10.1186/s13059-016-1044-7), and a
+follow-up found them in 31% of such papers from 2014 to 2020
+[(Abeysooriya et al. 2021)](https://doi.org/10.1371/journal.pcbi.1008984).
+
+In 2020 HGNC renamed the affected genes, so SEPT1 is now SEPTIN1 and MARCH1 is
+MARCHF1 [(Bruford et al. 2020)](https://doi.org/10.1038/s41588-020-0669-3).
+Datasets and annotations from before the rename still use the old symbols, so a
+join between an old table and a current annotation drops those genes.
 
 ## Reference genome quirks
 
@@ -257,6 +309,18 @@ gives the wrong protein unless the tool reads the phase column (see GFF phase).
 
 [(GENCODE)](https://www.gencodegenes.org/pages/tags.html)
 
+### Protein positions with and without the first methionine
+
+The sickle-cell mutation is known as Glu6Val, but its HGVS name is p.Glu7Val
+(HBB c.20A>T). The older name counts from the first residue of the mature
+protein, and the cell removes the initiator methionine from β-globin after
+translation. HGVS counts from the initiator methionine, so every residue number
+in the older literature for HBB is one lower. Proteins that lose a signal
+peptide have the same offset with a larger number, so check which numbering a
+paper used before matching its variants to a database.
+
+[(HGVS)](https://hgvs-nomenclature.org/)
+
 ### GRCh38 has false duplications
 
 GRCh38 contains about 1.2 Mbp of falsely duplicated sequence, including regions
@@ -268,6 +332,39 @@ coordinates
 
 [(Aganezov et al. 2022)](https://doi.org/10.1126/science.abl3533)
 [(Behera et al. 2023)](https://doi.org/10.1186/s13059-023-02863-7)
+
+### Choosing a reference to align to
+
+"GRCh38" is several FASTA files with the same coordinates and different
+sequence, and the choice changes which reads align where.
+
+- **The full assembly** includes ALT contigs, alternate haplotypes of regions
+  such as the MHC, which add 109 Mbp spanning 60 Mbp of the primary chromosomes.
+  A read from one of these regions matches the chromosome and the ALT equally
+  well, so an aligner that ignores ALT contigs gives it MAPQ 0 and variant
+  callers skip it. bwa-mem handles ALT contigs when an `.alt` file sits next to
+  its index
+  [(bwa README-alt)](https://github.com/lh3/bwa/blob/master/README-alt.md)
+- **The NCBI analysis sets** leave out the ALT contigs in the no_alt version,
+  hard-mask the chrY PARs so PAR reads align to chrX, hard-mask duplicate copies
+  of centromeric arrays on chr5, 14, 19, 21 and 22, and add chrEBV to collect
+  reads from Epstein-Barr virus, which is used to immortalize lymphoblastoid
+  cell lines. The `plus_hs38d1` versions add the hs38d1 decoy sequences
+  [(NCBI README)](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/000/001/405/GCA_000001405.15_GRCh38/seqs_for_alignment_pipelines.ucsc_ids/README_analysis_sets.txt)
+- **The Genome in a Bottle reference**,
+  `GRCh38_GIABv3_no_alt_analysis_set_maskedGRC_decoys_MAP2K3_KMT2C_KCNJ18.fasta.gz`,
+  starts from the no_alt analysis set, hard-masks the false duplications and
+  contamination listed in the GRC exclusions file, and adds the FixItFelix
+  decoys for MAP2K3, KMT2C and KCNJ18. It also turns the non-ACGTN letters (see
+  Non-ACGT letters) into N. Alignments keep GRCh38 coordinates and avoid the
+  false duplications described above, which makes it a good default for GRCh38
+  [(GIAB notes)](https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/references/GRCh38/GRCh38_reference_update_to_GIABv3.ipynb)
+
+GRCh37 is split the same way: UCSC hg19 uses `chr` names and an older chrM (see
+mitochondrial reference), b37 uses `1` names and the rCRS, and hs37d5, which
+1000 Genomes phase 3 aligned to, is b37 plus decoys and EBV.
+
+[(Heng Li)](https://lh3.github.io/2017/11/13/which-human-reference-genome-to-use)
 
 ### The mitochondrial reference keeps an N for numbering
 
@@ -297,6 +394,27 @@ depth across the male-specific region instead of counting reads.
 [(Webster et al. 2019)](https://academic.oup.com/gigascience/article/8/7/giz074/5530326)
 
 [(Heng Li)](https://lh3.github.io/2017/11/13/which-human-reference-genome-to-use)
+
+### Four names for one RNA-seq strandedness
+
+In a dUTP stranded library, the most common kind of stranded RNA-seq, read 1
+comes from the strand opposite the transcript. The tools name this setting
+differently:
+
+| Tool              | Setting for dUTP libraries |
+| ----------------- | -------------------------- |
+| TopHat, Cufflinks | `fr-firststrand`           |
+| HTSeq             | `--stranded reverse`       |
+| featureCounts     | `-s 2`                     |
+| Salmon            | `-l ISR` (paired end)      |
+| RSeQC             | `1+-,1-+,2++,2--`          |
+
+htseq-count defaults to `--stranded yes`, the opposite of dUTP, so on dUTP data
+it counts only reads from the antisense strand and most genes get almost no
+reads. Running Salmon with `-l A` reports the library type it detects.
+
+[(rnabio.org)](https://rnabio.org/module-09-appendix/0009/12/01/StrandSettings/)
+[(HTSeq)](https://htseq.readthedocs.io/en/latest/htseqcount.html)
 
 ## See also
 
