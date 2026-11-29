@@ -70,6 +70,28 @@ whose value is not 0.
 
 [(GFF3 spec)](https://github.com/the-sequence-ontology/specifications/blob/master/gff3.md)
 
+### GTF leaves the stop codon out of the CDS, GFF3 includes it
+
+In GTF the stop codon is not part of the CDS feature, and in GFF3 it is. The
+last CDS segment of OR4F5 (ENST00000641515, NM_001005484) in the GRCh38 files
+from three sources:
+
+```
+GENCODE v47 GTF    chr1          CDS  69037  70005
+RefSeq GTF         NC_000001.11  CDS  69037  70005
+GENCODE v47 GFF3   chr1          CDS  69037  70008
+Ensembl 113 GFF3   1             CDS  69037  70008
+RefSeq GFF3        NC_000001.11  CDS  69037  70008
+```
+
+Both GTF files put the missing three bases, 70006-70008, in a separate
+`stop_codon` line. A converter that copies CDS coordinates from one format to
+the other makes every CDS three bases too long or too short, and on the minus
+strand the bases are missing from the start coordinate instead of the end.
+
+[(GTF2.2 spec)](http://mblab.wustl.edu/GTF22.html)
+[(GFF3 spec)](https://github.com/the-sequence-ontology/specifications/blob/master/gff3.md)
+
 ### Minus-strand coordinates in PSL and MAF
 
 UCSC's alignment formats count some minus-strand positions from the far end of
@@ -286,6 +308,22 @@ MARCHF1 [(Bruford et al. 2020)](https://doi.org/10.1038/s41588-020-0669-3).
 Datasets and annotations from before the rename still use the old symbols, so a
 join between an old table and a current annotation drops those genes.
 
+### R reads a column of T alleles as TRUE
+
+R's `read.table` and `read.csv` guess the type of each column, and they accept
+`T` and `F` as spellings of TRUE and FALSE. An allele column in which every row
+is `T`, which is common in a small or filtered table, comes back as a logical
+column of TRUE, and writing the table out again prints `TRUE` where the thymines
+were. Passing `colClasses = "character"` prevents it.
+
+pandas does the same thing with missing values: `read_csv` turns the strings
+`NA`, `nan` and `NULL` into NaN, and `nan` (nanchung) is a Drosophila gene
+symbol, so that gene loses its name on the way in unless the call passes
+`keep_default_na=False`.
+
+[(R type.convert)](https://stat.ethz.ch/R-manual/R-devel/library/utils/html/type.convert.html)
+[(pandas read_csv)](https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html)
+
 ## Reference genome quirks
 
 ### PAR genes are annotated twice
@@ -372,6 +410,18 @@ GRCh37 has the same problem: UCSC hg19, b37 and hs37d5 differ in chromosome
 names, chrM (see mitochondrial reference), decoys and EBV
 [(Heng Li)](https://lh3.github.io/2017/11/13/which-human-reference-genome-to-use).
 
+### T2T-CHM13 is two people
+
+CHM13 is a cell line from a complete hydatidiform mole, a conception that
+carries two copies of one sperm's genome, which made it nearly homozygous and
+easy to assemble. That sperm carried an X, so the cell line has no Y chromosome.
+The chrY in T2T-CHM13v2.0 was assembled from HG002, an unrelated man from the
+Genome in a Bottle Ashkenazi trio, so the first complete human genome is the
+autosomes and X of one individual plus the Y of another.
+
+[(Nurk et al. 2022)](https://doi.org/10.1126/science.abj6987)
+[(Rhie et al. 2023)](https://doi.org/10.1038/s41586-023-06457-y)
+
 ### The mitochondrial reference keeps an N for numbering
 
 The revised Cambridge Reference Sequence (rCRS) for human mtDNA corrected an
@@ -411,6 +461,36 @@ spec uses for no information. GATK filters out reads with MAPQ 255, and STAR's
 
 [(SAM spec)](https://samtools.github.io/hts-specs/SAMv1.pdf)
 [(STAR manual)](https://github.com/alexdobin/STAR/blob/master/doc/STARmanual.pdf)
+
+### The XS tag means two unrelated things
+
+Tags that start with X are left to each program by the SAM spec, and two groups
+of aligners chose `XS` for different things. In bwa and bowtie2, `XS:i` is an
+integer, the score of the best alignment other than the one reported. In TopHat
+and HISAT2, and in STAR when run with `--outSAMstrandField intronMotif`, `XS:A`
+is a character, `+` or `-`, the strand of the transcript that a spliced read
+came from. Cufflinks and StringTie read `XS:A` to assign strand to unstranded
+RNA-seq reads, and a tool written against one group of aligners gets a value of
+the wrong type from the other.
+
+[(bowtie2 manual)](https://bowtie-bio.sourceforge.net/bowtie2/manual.shtml)
+[(HISAT2 manual)](https://daehwankimlab.github.io/hisat2/manual/)
+
+### Unmapped reads with a position and a CIGAR
+
+A read with the unmapped flag (0x4) set can still have a chromosome, a position
+and a CIGAR string. BWA joins all the reference sequences into one long sequence
+before indexing it, so a read can align across the junction between the end of
+one chromosome and the start of the next. BWA flags such a read as unmapped and
+leaves the coordinates and CIGAR in the record.
+
+The SAM spec produces the more common case on purpose: it recommends giving an
+unmapped read the chromosome and position of its mapped mate, so that the pair
+stays together after coordinate sorting. A tool that counts every record with a
+position as aligned, without checking the flag, counts both kinds.
+
+[(BWA FAQ)](https://bio-bwa.sourceforge.net/)
+[(SAM spec)](https://samtools.github.io/hts-specs/SAMv1.pdf)
 
 ## Sequencers
 
