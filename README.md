@@ -68,6 +68,19 @@ whose value is not 0.
 
 [(GFF3 spec)](https://github.com/the-sequence-ontology/specifications/blob/master/gff3.md)
 
+### Minus-strand coordinates in PSL and MAF
+
+UCSC's alignment formats count some minus-strand positions from the far end of
+the sequence. In a PSL line on the `-` strand, qStart and qEnd are positions on
+the forward strand of the query, but the block starts in qStarts are positions
+on the reverse complement, so a forward-strand block start is qSize minus the
+block's end. In MAF, the start of a row on the `-` strand counts from the end of
+the source sequence, so the forward-strand start is srcSize - start - size. A
+parser that reads every number as a forward-strand position puts minus-strand
+blocks at their mirror image on the sequence.
+
+[(UCSC formats)](https://genome.ucsc.edu/FAQ/FAQformat.html)
+
 ### Non-ACGT letters in fasta files
 
 The human genome as distributed by NCBI contains IUPAC ambiguity codes beyond
@@ -103,6 +116,19 @@ dbSNP places a variant on the genome by aligning the sequence around it. When
 that sequence matches more than one place, as in a repeat or a duplicated gene,
 one rs ID maps to several positions
 [(Biostars)](https://www.biostars.org/p/2323/)
+
+### A/T and C/G SNPs have no strand
+
+For most SNPs the alleles show which strand a file reports, because A/G on one
+strand is T/C on the other. An A/T or C/G SNP has the same alleles on both
+strands, so when two genotype files or a set of GWAS summary statistics and a
+reference panel are merged, the alleles cannot show whether to flip one of them.
+Merging tools drop these SNPs, or decide by allele frequency when it is far from
+0.5. Illumina arrays add a third convention, TOP/BOT, which is defined by the
+sequence around the SNP and matches neither the forward nor the reverse genomic
+strand.
+
+[(Illumina TOP/BOT)](https://www.illumina.com/documents/products/technotes/technote_topbot.pdf)
 
 ### Weird characters in FASTA sequence names
 
@@ -155,6 +181,17 @@ and Tandem Repeats Finder flag are written in lowercase, about half the human
 genome. A tool that uppercases its input discards the repeat annotation without
 a warning, and a tool that treats lowercase as masked skips those bases
 [(UCSC FAQ)](https://genome.ucsc.edu/FAQ/FAQdownloads.html)
+
+### samtools faidx needs equal line lengths
+
+A `.fai` index holds one line length and one byte count per sequence, and
+samtools computes the file offset of a base from them. Every line of a sequence
+except the last must therefore be the same length, so a FASTA that was edited by
+hand, or concatenated from files wrapped at 60 and at 70 within one sequence,
+fails to index. Line lengths may differ between sequences. `seqkit seq -w 60`
+rewraps a file to one width.
+
+[(htslib faidx)](https://www.htslib.org/doc/faidx.html)
 
 ### FASTQ has two quality offsets
 
@@ -321,6 +358,18 @@ paper used before matching its variants to a database.
 
 [(HGVS)](https://hgvs-nomenclature.org/)
 
+### HGVS c. numbering has no zero
+
+In an HGVS coding position, c.1 is the A of the ATG start codon, and the base
+before it is c.-1, with no c.0. Bases after the stop codon are c.\*1, c.\*2 and
+so on. An intronic base is numbered from the nearest exon: c.88+1 is the first
+base of the intron after c.88, and c.89-1 is the last base of the intron before
+c.89. The numbering follows the coding sequence of one transcript, so the same
+genomic variant has a different c. name on each transcript of a gene, and a full
+HGVS name includes the transcript accession, as in NM_000518.5:c.20A>T.
+
+[(HGVS)](https://hgvs-nomenclature.org/)
+
 ### GRCh38 has false duplications
 
 GRCh38 contains about 1.2 Mbp of falsely duplicated sequence, including regions
@@ -415,6 +464,32 @@ reads. Running Salmon with `-l A` reports the library type it detects.
 
 [(rnabio.org)](https://rnabio.org/module-09-appendix/0009/12/01/StrandSettings/)
 [(HTSeq)](https://htseq.readthedocs.io/en/latest/htseqcount.html)
+
+### MAPQ means something different in each aligner
+
+The SAM spec defines MAPQ as -10 log10 of the probability that the mapping
+position is wrong, with 255 meaning the value is unavailable. BWA-MEM writes at
+most 60 and bowtie2 at most 42. STAR writes 255 for uniquely mapped reads, the
+value the spec reserves for "unavailable", and 3, 1 or 0 for reads that map to
+2, 3 to 4, or more places. A `MAPQ >= 30` filter copied from one pipeline to
+another keeps different reads, and STAR has an option, `--outSAMmapqUnique`, to
+write a different value for unique reads because GATK filters out reads with
+MAPQ 255.
+
+[(SAM spec)](https://samtools.github.io/hts-specs/SAMv1.pdf)
+[(STAR manual)](https://github.com/alexdobin/STAR/blob/master/doc/STARmanual.pdf)
+
+## Sequencing
+
+### Poly-G tails on two-color sequencers
+
+NextSeq and NovaSeq read each base with two dyes, and G has neither, so the
+sequencer calls a cycle with no signal as G. When a read runs past the end of a
+short insert, or a cluster fades, the end of the read becomes a run of G's.
+These poly-G tails do not match the genome and get soft-clipped or misaligned.
+fastp trims them by default when the read names show NextSeq or NovaSeq data.
+
+[(fastp)](https://github.com/OpenGene/fastp#polyg-tail-trimming)
 
 ## See also
 
