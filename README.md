@@ -485,10 +485,6 @@ the person's genome. HPRC's notes on its release 2 samples list:
 - **A suspected misassembly.** HG00272 has a large chrX inversion, so it is in
   the release but left out of the pangenome graph
 
-CHM13 also shares its chrY with HG002, because T2T-CHM13v2.0 took HG002's Y to
-fill in a cell line that has none, so a panel containing both has the same Y
-twice [(OpenHGL)](https://github.com/lh3/OpenHGL).
-
 [(HPRC noteworthy samples)](https://github.com/human-pangenomics/hprc_intermediate_assembly/blob/main/data_tables/sample/noteworthy_samples.md)
 
 ### The mitochondrial reference keeps an N for numbering
