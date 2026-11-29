@@ -5,8 +5,8 @@ trip up genome browsers, annotation pipelines, aligners and variant callers
 
 This document was split off from
 [oddgenes](https://github.com/cmdcolin/oddgenes/). See that document for
-interesting genome related things that could break the assumptions built
-into bioinformatics software, and
+interesting genome related things that could break the assumptions built into
+bioinformatics software, and
 [oddbiology](https://github.com/cmdcolin/oddbiology/) for more general weird bio
 
 Figures are reproduced from their original sources with attribution and keep
@@ -183,22 +183,6 @@ and Tandem Repeats Finder flag are written in lowercase, about half the human
 genome. A tool that uppercases its input discards the repeat annotation without
 a warning, and a tool that treats lowercase as masked skips those bases
 [(UCSC FAQ)](https://genome.ucsc.edu/FAQ/FAQdownloads.html)
-
-### FASTQ has two quality offsets
-
-Each quality character in a FASTQ file is a Phred score plus an ASCII offset.
-Sanger and Illumina 1.8 onward add 33, so `I` is quality 40, while Illumina 1.3
-to 1.7 added 64, so `h` is quality 40. Which offset a file uses has to be
-guessed from the range of characters in it. Read a Phred+64 file as Phred+33 and
-every base gains 31 points of quality; read it the other way and the scores go
-negative. Illumina pipelines before 1.3 wrote Solexa scores, a log-odds of error
-that goes down to -5, with the same offset of 64.
-
-`@` is ASCII 64, quality 31 under Phred+33, so a quality line can start with the
-same character as a record header. A parser that finds records by looking for
-lines that start with `@` splits records in the wrong place.
-
-[(Cock et al. 2010)](https://doi.org/10.1093/nar/gkp1137)
 
 ### The `*` allele in VCF
 
@@ -458,7 +442,23 @@ MAPQ 255.
 [(SAM spec)](https://samtools.github.io/hts-specs/SAMv1.pdf)
 [(STAR manual)](https://github.com/alexdobin/STAR/blob/master/doc/STARmanual.pdf)
 
-## Sequencing
+## Sequencers
+
+### FASTQ has two quality offsets
+
+Each quality character in a FASTQ file is a Phred score plus an ASCII offset.
+Sanger and Illumina 1.8 onward add 33, so `I` is quality 40, while Illumina 1.3
+to 1.7 added 64, so `h` is quality 40. Which offset a file uses has to be
+guessed from the range of characters in it. Read a Phred+64 file as Phred+33 and
+every base gains 31 points of quality; read it the other way and the scores go
+negative. Illumina pipelines before 1.3 wrote Solexa scores, a log-odds of error
+that goes down to -5, with the same offset of 64.
+
+`@` is ASCII 64, quality 31 under Phred+33, so a quality line can start with the
+same character as a record header. A parser that finds records by looking for
+lines that start with `@` splits records in the wrong place.
+
+[(Cock et al. 2010)](https://doi.org/10.1093/nar/gkp1137)
 
 ### Poly-G tails on two-color sequencers
 
@@ -469,6 +469,49 @@ These poly-G tails do not match the genome and get soft-clipped or misaligned.
 fastp trims them by default when the read names show NextSeq or NovaSeq data.
 
 [(fastp)](https://github.com/OpenGene/fastp#polyg-tail-trimming)
+
+### Index hopping on patterned flow cells
+
+On Illumina's patterned flow cells, used by the HiSeq 3000/4000, HiSeq X and
+NovaSeq, free index primers left in a pooled library can extend another
+library's molecules during cluster amplification and give them the wrong index.
+Illumina puts the rate at 0.1-2% of reads. With single indexes, or dual indexes
+that reuse each index across samples, a hopped read has a valid index for
+another sample and is demultiplexed into it, where it looks like low-level
+contamination: a rare variant or a weakly expressed gene in a sample that has
+neither. In droplet single-cell data, hopped reads give a cell barcode
+transcripts from a cell in another sample
+[(Griffiths et al. 2018)](https://doi.org/10.1038/s41467-018-05083-x). With
+unique dual indexes, where each index appears in one sample only, a hopped read
+has a pair of indexes that matches no sample, and the demultiplexer puts it in
+the undetermined reads.
+
+[(Illumina)](https://www.illumina.com/techniques/sequencing/ngs-library-prep/multiplexing/index-hopping.html)
+
+### Three quality scores on a NovaSeq
+
+The NovaSeq 6000 reports each base with one of three quality scores, 12, 23 or
+37, and the NovaSeq X also bins its scores into three values. A quality cutoff
+anywhere from 13 to 23 therefore keeps the same bases, and a tool that models
+base quality as a continuous error rate, such as a variant caller or base
+quality recalibration, gets three distinct values to work with.
+
+[(Illumina)](https://knowledge.illumina.com/instrumentation/novaseq-6000/instrumentation-novaseq-6000-reference_material-list/000002465)
+
+### Base modification tags count in the sequencer's orientation
+
+Nanopore and PacBio write methylation calls in the MM and ML tags. MM lists each
+modified base as a count of bases of that type to skip, so `MM:Z:C+m,5,12;`
+marks the sixth C of the read as 5mC, then the 13th C after it. The counts run
+along the molecule in the orientation the sequencer read it, so on a read
+aligned to the reverse strand (flag 0x10) they run along the reverse complement
+of SEQ, from its end. Trimming or hard-clipping the start of the read without
+rewriting MM moves every call onto a different C, and tools that don't know
+about the tags copy them through unchanged. The MN tag, added to the spec in
+2024, holds the length of SEQ when the MM tag was written, so a reader can tell
+when the counts no longer match the sequence.
+
+[(SAM tags spec)](https://samtools.github.io/hts-specs/SAMtags.pdf)
 
 ## See also
 
