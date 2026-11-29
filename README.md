@@ -237,7 +237,7 @@ and b37 [(NCBI)](https://www.ncbi.nlm.nih.gov/nuccore/NC_012920)
 
 ### XX samples have reads on chrY
 
-NA12878, an XX sample, has 14% as many chrY reads as an XY sample, from
+NA12878, an XX sample, has 14% as many chrY reads as an XY sample, mostly from
 sequence chrY shares with chrX and the autosomes. People who open the BAM from
 consumer whole-genome sequencing in a genome browser see these. Depth across
 the male-specific region of chrY does tell XX from XY.
