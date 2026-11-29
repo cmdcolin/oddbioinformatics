@@ -33,7 +33,13 @@ by one.
 - NCBI RefSeq: `NC_000001.11`
 
 Intersecting a `chr1` BED with a `1` BAM usually finds zero overlaps and reports
-no error. [(Conversion tables)](https://github.com/dpryan79/ChromosomeMappings)
+no error.
+
+To convert names, use the NCBI assembly report. It is a primary source and
+usually has the most information, but it is harder to parse. Each row gives
+the NCBI name, GenBank and RefSeq accessions, UCSC-style name, length, and
+sequence role (assembled chromosome, unplaced scaffold, alt, patch).
+[(GRCh38 assembly report)](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/405/GCF_000001405.40_GRCh38.p14/GCF_000001405.40_GRCh38.p14_assembly_report.txt)
 
 ### GFF phase is not reading frame
 
