@@ -456,11 +456,10 @@ names, chrM (see mitochondrial reference), decoys and EBV
 
 ### The reference carries the minor allele at two million sites
 
-About 70% of the human reference comes from one donor, RP11, and at around two
-million sites in the 1000 Genomes data the reference base is the less common
-allele [(Ballouz et al. 2019)](https://doi.org/10.1186/s13059-019-1774-4). Read
-as a person, the reference has a high genetic risk of type 1 diabetes and other
-disorders [(Chen and Butte 2011)](https://pubmed.ncbi.nlm.nih.gov/21121051/).
+The human reference is mostly one random person: about 70% of it comes from a
+single donor, RP11, so at around two million sites in the 1000 Genomes data the
+reference base is the less common allele
+[(Ballouz et al. 2019)](https://doi.org/10.1186/s13059-019-1774-4).
 
 A VCF lists differences from the reference, so at these sites its meaning runs
 backwards. A person homozygous for the common allele gets a homozygous alternate
@@ -483,7 +482,10 @@ carries two copies of one sperm's genome, which made it nearly homozygous and
 easy to assemble. That sperm carried an X, so the cell line has no Y chromosome.
 The chrY in T2T-CHM13v2.0 was assembled from HG002, an unrelated man from the
 Genome in a Bottle Ashkenazi trio, so the first complete human genome is the
-autosomes and X of one individual plus the Y of another.
+autosomes and X of one individual plus the Y of another. HG002 is also one of
+the Human Pangenome Reference Consortium samples, so a collection that includes
+both CHM13 and the HPRC assemblies, such as OpenHGL, has the same Y twice and
+counts it as two haplotypes [(OpenHGL)](https://github.com/lh3/OpenHGL).
 
 [(Nurk et al. 2022)](https://doi.org/10.1126/science.abj6987)
 [(Rhie et al. 2023)](https://doi.org/10.1038/s41586-023-06457-y)
