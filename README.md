@@ -19,7 +19,7 @@ Figures keep the licenses of their original sources; the text is CC0
 
 One feature is `chr1 100 200` in BED and `chr1 101 200` in GFF. samtools uses
 both at once: 1-based region strings on its command line, a 0-based C API
-underneath. Bioconductor's GRanges is 1-based, so rtracklayer's import() quietly
+underneath. Bioconductor's GRanges is 1-based, so rtracklayer's import()
 adds 1 to every BED start, and logic ported between R and Python comes out off
 by one.
 
@@ -70,9 +70,6 @@ default                           CDS         6494  6903
 --stopCodonExcludedFromCDS=true   CDS         6494  6900
 ```
 
-Its manual calls the default the exception, and the fly parameter file's comment
-describes the option backwards.
-
 [(GTF2.2 spec)](http://mblab.wustl.edu/GTF22.html)
 [(AUGUSTUS manual)](https://github.com/Gaius-Augustus/Augustus/blob/master/docs/RUNNING-AUGUSTUS.md)
 
@@ -97,7 +94,7 @@ UCSC's hg38.fa.gz and mouse GRCm38.p5 have none. Count them with
 [count_fasta_letters.pl](count_fasta_letters.pl).
 [(NCBI RefSeq)](https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/annotation/GRCh38_latest/refseq_identifiers/GRCh38_latest_genomic.fna.gz)
 
-### Weird characters in FASTA sequence names
+### Colons, commas and pipes in FASTA sequence names
 
 The Broad's hg38 FASTA has HLA contigs named like `HLA-A*01:01:01:01`, whose
 colons clash with region strings like `chr1:1-100`. A survey of real reference
@@ -224,24 +221,9 @@ hg19, b37 and hs37d5 differ the same way
 
 About 70% of GRCh38 is one donor, so at ~2 million sites it carries the rarer
 allele [(Ballouz et al. 2019)](https://doi.org/10.1186/s13059-019-1774-4).
-There, a person with two common alleles gets a hom-alt call, and a person with
-two rare, possibly pathogenic, alleles has no VCF record at all
+There, a sample homozygous for the common allele gets a hom-alt call, and one
+homozygous for the minor allele has no VCF record
 [(Barbitoff et al. 2018)](https://doi.org/10.1038/gim.2017.168)
-
-### T2T-CHM13's chrY comes from a different person
-
-CHM13 has no Y, so the chrY in T2T-CHM13v2.0 comes from HG002, an unrelated man.
-HG002 is also an HPRC sample, so a collection with both, such as OpenHGL, counts
-the same Y as two haplotypes [(OpenHGL)](https://github.com/lh3/OpenHGL)
-[(Rhie et al. 2023)](https://doi.org/10.1038/s41586-023-06457-y)
-
-### Reference assemblies inherit cell-line artifacts
-
-HPRC assemblies come from cell lines grown for years, and its release 2 notes
-list EBV joined onto chr14q in HG02738, probable partial loss of Y in HG02145, a
-possible culture translocation in NA18612 and a suspect chrX inversion in
-HG00272
-[(HPRC)](https://github.com/human-pangenomics/hprc_intermediate_assembly/blob/main/data_tables/sample/noteworthy_samples.md)
 
 ### The mitochondrial reference keeps an N for numbering
 
@@ -253,28 +235,30 @@ and b37 [(NCBI)](https://www.ncbi.nlm.nih.gov/nuccore/NC_012920)
 
 ## Alignment
 
-### XX genomes from consumer sequencing have reads on chrY
+### XX samples have reads on chrY
 
-People who buy consumer whole-genome sequencing get a BAM file and open it in a
-genome browser, and an XX customer finds hundreds of thousands of reads on chrY.
-NA12878, an XX female, has 14% as many chrY reads as an XY sample. They come
-from sequence chrY shares with the rest of the genome, and they don't mean she
-has a Y. Depth across the male-specific region does tell XX from XY.
+NA12878, an XX sample, has 14% as many chrY reads as an XY sample, from
+sequence chrY shares with chrX and the autosomes. People who open the BAM from
+consumer whole-genome sequencing in a genome browser see these. Depth across
+the male-specific region of chrY does tell XX from XY.
 [docs/chrY.md](docs/chrY.md) has the numbers
 [(Webster et al. 2019)](https://academic.oup.com/gigascience/article/8/7/giz074/5530326)
 
-### STAR writes MAPQ 255, "unavailable", for its best reads
+### STAR writes MAPQ 255 for uniquely mapped reads
 
 The SAM spec reserves 255 for "unavailable", and STAR writes it for every unique
 read. GATK filters MAPQ 255, hence STAR's `--outSAMmapqUnique 60`
 [(STAR manual)](https://github.com/alexdobin/STAR/blob/master/doc/STARmanual.pdf)
 
-### XS is an alignment score in bwa and a strand in HISAT2
+### Three tags for transcript strand: XS, TS and minimap2's ts
 
-In bwa and bowtie2, `XS:i` is the second-best alignment score. In TopHat, HISAT2
-and STAR, `XS:A` is the transcript strand of a spliced read, which Cufflinks and
-StringTie rely on
-[(HISAT2 manual)](https://daehwankimlab.github.io/hisat2/manual/)
+TopHat, HISAT2 and STAR write the transcript strand of a spliced read as `XS:A`,
+which Cufflinks and StringTie read. In bwa and bowtie2, `XS:i` is the
+second-best alignment score instead. The SAM spec standardized the strand as
+`TS:A` in 2020, equivalent to `XS:A`. minimap2 writes `ts:A` relative to the
+read instead, so on a reverse-strand alignment it is the opposite of `TS:A`
+[(SAM tags)](https://samtools.github.io/hts-specs/SAMtags.pdf)
+[(minimap2 format.c)](https://github.com/lh3/minimap2/blob/master/format.c)
 
 ### Unmapped reads with a position and a CIGAR
 
