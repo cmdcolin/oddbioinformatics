@@ -96,11 +96,16 @@ strand the bases are missing from the start coordinate instead of the end.
 Not every GTF writer follows the GTF convention. gffread 0.12.7 merges the stop
 codon into the CDS when it reads a GTF, and its GTF output (`-T`) keeps it
 there: converting the GFF3 above gives a GTF whose CDS ends at 70008 with no
-`stop_codon` line, and so does passing a compliant GTF through it. Whether the
-CDS in a given GTF includes the stop codon depends on the program that wrote it.
+`stop_codon` line, and so does passing a compliant GTF through it. AUGUSTUS,
+whose default output is GTF, does the same: its `stopCodonExcludedFromCDS`
+option defaults to false in the source and in the human, fly and arabidopsis
+parameter files, so the CDS of a predicted gene runs through the stop codon
+unless the option is turned on. Whether the CDS in a given GTF includes the stop
+codon depends on the program that wrote it.
 
 [(GTF2.2 spec)](http://mblab.wustl.edu/GTF22.html)
 [(GFF3 spec)](https://github.com/the-sequence-ontology/specifications/blob/master/gff3.md)
+[(AUGUSTUS source)](https://github.com/Gaius-Augustus/Augustus/blob/master/src/gene.cc)
 
 ### Minus-strand coordinates in PSL and MAF
 
