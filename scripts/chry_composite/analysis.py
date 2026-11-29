@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Prints the allele-sharing and contamination counts in docs/chrY.md.
+"""Prints the evidence for male DNA in NA12878's Platinum Pedigree run.
 
 Reads data/chm13_realign.tsv and the pileups make_inputs.sh leaves in the work
 directory:
 
-  <sample>.xtr.pile   chrY:3,050,000-6,234,000, position/depth/non-reference count
   <sample>.msy.pile   chrY:13,000,000-20,000,000, position/ref/depth/bases
   family.chr20.pile   chr20:31-35 Mb, seven samples, no reference
 
@@ -18,38 +17,6 @@ import sys
 
 WORK = sys.argv[1] if len(sys.argv) > 1 else "work"
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
-
-
-def sites(sample, mindepth=3, minalt=2, frac=0.8):
-    """Positions where the sample's reads disagree with the chrY reference."""
-    called, covered = set(), {}
-    for line in open(f"{WORK}/{sample}.xtr.pile"):
-        pos, depth, alt = (int(x) for x in line.split())
-        if depth < mindepth:
-            continue
-        covered[pos] = (depth, alt)
-        if alt >= minalt and alt / depth >= frac:
-            called.add(pos)
-    return called, covered
-
-
-print("non-reference alleles in the X-transposed region")
-xx_sites, _ = sites("NA12878_mother")
-print(f"  sites called from NA12878 reads ({len(xx_sites):,}), carried by:")
-for label, s in [("NA12882", "NA12882_son"), ("NA12886", "NA12886_son2"),
-                 ("NA12889", "NA12889_unrel_male"), ("NA12891", "NA12891_her_father"),
-                 ("NA12879", "NA12879_daughter")]:
-    _, cov = sites(s)
-    shared = [p for p in xx_sites if p in cov]
-    carry = [p for p in shared if cov[p][1] / cov[p][0] >= 0.5]
-    print(f"    {label:24s} {100 * len(carry) / max(1, len(shared)):5.1f}%  ({len(carry):,}/{len(shared):,})")
-
-xy_sites, _ = sites("NA12882_son", mindepth=5, minalt=3)
-_, xx_cov = sites("NA12878_mother")
-shared = [p for p in xy_sites if p in xx_cov]
-carry = [p for p in shared if xx_cov[p][1] / xx_cov[p][0] >= 0.5]
-print(f"  sites called from NA12882 reads ({len(xy_sites):,}), carried by:")
-print(f"    {'NA12878':24s} {100 * len(carry) / max(1, len(shared)):5.1f}%  ({len(carry):,}/{len(shared):,})")
 
 
 def genotype(c, mindepth=15, purity=0.85):
@@ -90,7 +57,7 @@ def base_counts(sample):
     return out
 
 
-print("\nY lineage of XX reads in chrY:13-20 Mb")
+print("Y lineage of XX reads in chrY:13-20 Mb")
 lineage = {p: genotype(c, 8, 0.9) for p, c in base_counts("NA12882_son").items()}
 other = {p: genotype(c, 8, 0.9) for p, c in base_counts("NA12891_her_father").items()}
 informative = {p: (b, other[p]) for p, b in lineage.items() if b and other.get(p) and b != other[p]}

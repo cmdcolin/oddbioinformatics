@@ -239,13 +239,12 @@ and b37 [(NCBI)](https://www.ncbi.nlm.nih.gov/nuccore/NC_012920)
 
 NA12878, an XX sample, has 150,120 reads aligned to GRCh38 chrY, which a sex
 check counting chrY reads or a variant caller run over every contig will pick
-up. Realigned to T2T-CHM13, 71% move to chrX or to satellite arrays on the
-acrocentric chromosomes that GRCh38 leaves unassembled. About 15% come from
-male DNA, about 0.5% of this sequencing run and most likely from relatives in
-the same dataset; other runs of NA12878 have up to 50-fold less. Pipelines infer sex from X
-heterozygosity (peddy, `plink --check-sex`) or male-specific depth, then align
-XX samples to a reference with chrY masked or call chrX and chrY as haploid in
-XY samples. [docs/chrY.md](docs/chrY.md) has the numbers and sources
+up. The reference includes chrY whatever the sample's sex, and reads from chrX
+and from satellite arrays GRCh38 leaves unassembled on the acrocentric
+chromosomes land there; realigned to T2T-CHM13, 71% move off chrY. Pipelines
+infer sex from X heterozygosity (peddy, `plink --check-sex`) or male-specific
+depth, then align XX samples to a reference with chrY masked.
+[docs/chrY.md](docs/chrY.md) has the numbers and sources
 [(Webster et al. 2019)](https://academic.oup.com/gigascience/article/8/7/giz074/5530326)
 
 ### STAR writes MAPQ 255 for uniquely mapped reads
