@@ -3,9 +3,11 @@
 A list of quirks in bioinformatics data, file formats and reference genomes that
 trip up genome browsers, annotation pipelines, aligners and variant callers
 
-See also [oddgenes](https://github.com/cmdcolin/oddgenes/) for biology that
-breaks the assumptions built into bioinformatics software, and
-[oddbiology](https://github.com/cmdcolin/oddbiology/) for more weird bio
+This document was split off from
+[oddgenes](https://github.com/cmdcolin/oddgenes/). See that document for
+interesting genome related things things that could break the assumptions built
+into bioinformatics software, and
+[oddbiology](https://github.com/cmdcolin/oddbiology/) for more general weird bio
 
 Figures are reproduced from their original sources with attribution and keep
 their original licenses; the text of this repo is CC0
