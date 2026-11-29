@@ -269,49 +269,6 @@ such workaround.
 
 [(SAM spec)](https://samtools.github.io/hts-specs/SAMv1.pdf)
 
-### CRAM needs the exact reference it was made with
-
-CRAM stores each read as its differences from the reference, so decoding a CRAM
-file needs the reference sequence, which samtools looks up by the MD5 checksum
-in each `@SQ M5` header field. The checksum is computed on the uppercased
-sequence, so soft-masking does not change it, but hard-masking does. A CRAM
-aligned to the GRCh38 analysis set, which hard-masks the chrY PARs (see choosing
-a reference), cannot be decoded with the plain GRCh38 FASTA. When the sequence
-is not in `REF_PATH`, samtools downloads it from the EBI reference server, so a
-missing reference often goes unnoticed until the file is read on a machine
-without network access.
-
-[(htslib CRAM)](https://www.htslib.org/workflow/cram.html)
-
-### Two queryname sort orders
-
-`SO:queryname` in a SAM header does not say how the names were compared.
-`samtools sort -n` uses a natural order that compares runs of digits as numbers,
-so `read7` comes before `read12`, while Picard and `samtools sort -N` compare
-bytes, so `read12` comes before `read7`. A tool that walks two name-sorted files
-in step, to merge or compare them, fails or matches the wrong records when the
-files use different orders. The SAM spec notes that "widely used software
-libraries have differing definitions of the queryname sort order" and added the
-`SS` header tag, `queryname:natural` or `queryname:lexicographical`, to tell
-them apart.
-
-[(SAM spec)](https://samtools.github.io/hts-specs/SAMv1.pdf)
-[(samtools sort)](https://www.htslib.org/doc/samtools-sort.html)
-
-### Contig order is part of the file
-
-In SAM, BAM and VCF, the order of the contig lines in the header defines the
-sort order, so a file sorted chr1, chr2, ..., chr10 and one sorted chr1, chr10,
-chr2 hold the same records in different orders. GATK and Picard reject inputs
-whose contig order does not match the reference's sequence dictionary, and
-bedtools' `-sorted` mode needs every input in the same contig order as its `-g`
-genome file. GNU `sort` in a UTF-8 locale ignores punctuation such as `_` when
-comparing, so it orders names like `chr1_KI270706v1_random` differently from
-tools that compare bytes; run it with `LC_ALL=C`.
-
-[(SAM spec)](https://samtools.github.io/hts-specs/SAMv1.pdf)
-[(bedtools)](https://bedtools.readthedocs.io/en/latest/content/tools/intersect.html)
-
 ### Excel turns genes into dates
 
 Excel converts gene symbols that look like dates when it opens a file, so SEPT2
