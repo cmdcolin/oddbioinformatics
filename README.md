@@ -70,42 +70,53 @@ whose value is not 0.
 
 [(GFF3 spec)](https://github.com/the-sequence-ontology/specifications/blob/master/gff3.md)
 
-### GTF leaves the stop codon out of the CDS, GFF3 includes it
+### GTF leaves the stop codon out of the CDS, except when it doesn't
 
-In GTF the stop codon is not part of the CDS feature, and in GFF3 it is. The GTF
+In GFF3 the stop codon is part of the CDS feature, and in GTF it is not. The GTF
 2.2 spec says so directly: "Unlike Genbank annotation, the stop codon is not
 included in the CDS for the terminal exon." It also excludes the stop codon from
 the `3UTR` feature, so in GTF those three bases belong to neither the coding
-sequence nor the UTR. The last CDS segment of OR4F5 (ENST00000641515,
-NM_001005484) in the GRCh38 files from three sources:
+sequence nor the UTR, and get a `stop_codon` line of their own.
+
+The last CDS segment of OR4F5 (ENST00000641515, NM_001005484) on GRCh38, whose
+stop codon is chr1:70006-70008, as written by each source:
 
 ```
-GENCODE v47 GTF    chr1          CDS  69037  70005
-RefSeq GTF         NC_000001.11  CDS  69037  70005
-GENCODE v47 GFF3   chr1          CDS  69037  70008
-Ensembl 113 GFF3   1             CDS  69037  70008
-RefSeq GFF3        NC_000001.11  CDS  69037  70008
+GTF   GENCODE v47              CDS  69037  70005
+GTF   Ensembl 113              CDS  69037  70005
+GTF   RefSeq                   CDS  69037  70005
+GTF   UCSC hg38.ncbiRefSeq     CDS  69037  70005
+GTF   gffread 0.12.7 -T        CDS  69037  70008
+GFF3  GENCODE v47              CDS  69037  70008
+GFF3  Ensembl 113              CDS  69037  70008
+GFF3  RefSeq                   CDS  69037  70008
+GFF3  gffread 0.12.7           CDS  69037  70008
 ```
 
-Ensembl's GTF and UCSC's `hg38.ncbiRefSeq.gtf` also end the CDS at 70005. All
-four GTF files put the missing three bases, 70006-70008, in a separate
-`stop_codon` line. A converter that copies CDS coordinates from one format to
-the other makes every CDS three bases too long or too short, and on the minus
-strand the bases are missing from the start coordinate instead of the end.
+The databases follow both conventions, so a converter that copies CDS
+coordinates from one format to the other makes every CDS three bases too long or
+too short, and on the minus strand the difference is in the start coordinate
+instead of the end.
 
-Not every GTF writer follows the GTF convention. gffread 0.12.7 merges the stop
-codon into the CDS when it reads a GTF, and its GTF output (`-T`) keeps it
-there: converting the GFF3 above gives a GTF whose CDS ends at 70008 with no
-`stop_codon` line, and so does passing a compliant GTF through it. AUGUSTUS,
-whose default output is GTF, does the same: its `stopCodonExcludedFromCDS`
-option defaults to false in the source and in the human, fly and arabidopsis
-parameter files, so the CDS of a predicted gene runs through the stop codon
-unless the option is turned on. Whether the CDS in a given GTF includes the stop
-codon depends on the program that wrote it.
+gffread is the odd row. It merges the stop codon into the CDS when it reads a
+GTF and keeps it there when it writes one, so even a compliant GTF passed
+through `gffread -T` comes out with a CDS that ends at 70008 and no `stop_codon`
+line.
+
+AUGUSTUS, which writes GTF unless asked for GFF3, also includes the stop codon
+by default. Its `stopCodonExcludedFromCDS` option is false in the source and in
+the human, fly and arabidopsis parameter files, and its own documentation
+disagrees with itself about what that means: the manual says "The CDS excludes
+the stop codon (unless stopCodonExcludedFromCDS=false)", describing the default
+as the exception, and the comment in the fly parameter file says to "make this
+'true' if the CDS includes the stop codon", which is the reverse of what the
+option does. Whether the CDS in a given GTF includes the stop codon depends on
+the program that wrote it.
 
 [(GTF2.2 spec)](http://mblab.wustl.edu/GTF22.html)
 [(GFF3 spec)](https://github.com/the-sequence-ontology/specifications/blob/master/gff3.md)
 [(AUGUSTUS source)](https://github.com/Gaius-Augustus/Augustus/blob/master/src/gene.cc)
+[(AUGUSTUS manual)](https://github.com/Gaius-Augustus/Augustus/blob/master/docs/RUNNING-AUGUSTUS.md)
 
 ### Minus-strand coordinates in PSL and MAF
 
