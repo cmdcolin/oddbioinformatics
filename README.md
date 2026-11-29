@@ -91,12 +91,6 @@ UCSC's hg38.fa.gz and mouse GRCm38.p5 have none. Count them with
 [count_fasta_letters.pl](count_fasta_letters.pl).
 [(NCBI RefSeq)](https://ftp.ncbi.nlm.nih.gov/refseq/H_sapiens/annotation/GRCh38_latest/refseq_identifiers/GRCh38_latest_genomic.fna.gz)
 
-### rs SNP identifiers occurring in multiple places
-
-dbSNP places a variant by aligning its flanking sequence, so an rs ID in a
-repeat or duplicated gene can map to several positions
-[(Biostars)](https://www.biostars.org/p/2323/)
-
 ### Weird characters in FASTA sequence names
 
 The Broad's hg38 FASTA has HLA contigs named like `HLA-A*01:01:01:01`, whose
@@ -106,12 +100,6 @@ names found 1,577 with `:`, 496 with `,` and over a million with `|`
 spec now bans commas (they clash with the SA tag) and recommends
 `{HLA-A*01:01:01:01}:1-100`
 [(SAM spec)](https://samtools.github.io/hts-specs/SAMv1.pdf)
-
-### Lowercase bases in reference FASTA mark repeats
-
-UCSC and Ensembl FASTAs write repeats in lowercase, about half the human genome.
-Uppercasing the input discards that annotation, and treating lowercase as masked
-skips those bases [(UCSC FAQ)](https://genome.ucsc.edu/FAQ/FAQdownloads.html)
 
 ### The `*` allele in VCF
 
@@ -191,13 +179,6 @@ GENCODE annotates pseudoautosomal genes on both chrX and chrY. In releases 25 to
 the same ID twice; from release 44 the copies have unrelated IDs. Either way a
 quantifier splits the reads between them.
 [(GENCODE)](https://www.gencodegenes.org/pages/faq.html)
-
-### RefSeq and Ensembl disagree about transcripts
-
-A gene can have different exons in RefSeq and Ensembl, so a variant can be
-missense in one and intronic in the other, and RefSeq transcripts can differ in
-sequence from the genome. MANE Select is the one transcript per gene they agree
-on [(Morales et al. 2022)](https://www.nature.com/articles/s41586-022-04558-8)
 
 ### Transcripts with an incomplete CDS
 
@@ -305,12 +286,6 @@ Quality characters are Phred plus 33, or plus 64 in Illumina 1.3 to 1.7, and the
 offset has to be guessed from the characters. `@` is a valid Phred+33 quality,
 so a parser that splits records on lines starting with `@` breaks
 [(Cock et al. 2010)](https://doi.org/10.1093/nar/gkp1137)
-
-### Poly-G tails on two-color sequencers
-
-NextSeq and NovaSeq call a cycle with no signal as G, so reads that run past a
-short insert end in a run of G's
-[(fastp)](https://github.com/OpenGene/fastp#polyg-tail-trimming)
 
 ## See also
 
