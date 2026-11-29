@@ -1,6 +1,6 @@
 #!/bin/bash
 # chm13_realign.sh — realigns the chrY reads of the XX samples NA12878 and
-# NA12879 from their GRCh38 BAMs to T2T-CHM13v2 and tabulates where each GRCh38
+# NA12879, and of NA12882 (XY) for comparison, from their GRCh38 BAMs to T2T-CHM13v2 and tabulates where each GRCh38
 # region's reads land, split by their GRCh38 MAPQ.
 #
 # Needs samtools, minimap2 and about 15 GB of RAM and 5 GB of scratch for the
@@ -23,7 +23,7 @@ cd "$WORK"
 [ -f chm13.sr.mmi ] || minimap2 -t 6 -x sr -d chm13.sr.mmi chm13v2.0.fa.gz 2> chm13_index.log
 
 printf 'sample\tgrch38_region\tgrch38_mapq\tchm13_destination\treads\n' > "$OUT"
-for pair in 2188:NA12878 2216:NA12879; do
+for pair in 2188:NA12878 2216:NA12879 2212:NA12882; do
   id=${pair%%:*}; s=${pair##*:}
   [ -f "$s.chrY.primary.bam" ] || samtools view -b -F 0x904 -o "$s.chrY.primary.bam" \
     "$BUCKET/$id.v4.2.4.grc38.bam" chrY

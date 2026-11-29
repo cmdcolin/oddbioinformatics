@@ -166,9 +166,16 @@ for s in NA12878_mother NA12882_son; do
 done >> "$DATA/windows_perbase.tsv"
 
 # ---------------------------------------------------------------- pileups
-# analysis.py turns these into the allele-sharing counts in docs/chrY.md.
+# analysis.py turns these into the allele-sharing and contamination counts in
+# docs/chrY.md.
+samtools mpileup -B -q 30 -Q 20 -r chr20:31000000-35000000 \
+  NA12878_mother.chr20.bam NA12877_father.chr20.bam NA12879_daughter.chr20.bam \
+  NA12882_son.chr20.bam NA12886_son2.chr20.bam NA12889_unrel_male.chr20.bam \
+  NA12891_her_father.chr20.bam 2>/dev/null > family.chr20.pile
 for s in NA12878_mother NA12879_daughter NA12882_son NA12886_son2 \
          NA12889_unrel_male NA12891_her_father; do
+  samtools mpileup -f chrY.analysis.fa -r chrY:13000000-20000000 -q 0 -Q 20 -B \
+    "$s.chrY.bam" 2>/dev/null | awk '{print $2"\t"$3"\t"$4"\t"$5}' > "$s.msy.pile"
   samtools mpileup -f chrY.analysis.fa -r chrY:3050000-6234000 -q 0 -Q 20 -B \
     "$s.chrY.bam" 2>/dev/null \
     | awk '{n = split($5, a, ""); alt = 0;

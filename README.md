@@ -240,9 +240,9 @@ and b37 [(NCBI)](https://www.ncbi.nlm.nih.gov/nuccore/NC_012920)
 NA12878, an XX sample, has 150,120 reads aligned to GRCh38 chrY, which a sex
 check counting chrY reads or a variant caller run over every contig will pick
 up. Realigned to T2T-CHM13, 71% move to chrX or to satellite arrays on the
-acrocentric chromosomes that GRCh38 leaves unassembled. Most of the rest are
-ambiguous between copies; the few in the male-specific region vary about
-50-fold between sequencing runs of NA12878. Pipelines infer sex from X
+acrocentric chromosomes that GRCh38 leaves unassembled. About 15% come from
+male DNA, about 0.5% of this sequencing run and most likely from relatives in
+the same dataset; other runs of NA12878 have up to 50-fold less. Pipelines infer sex from X
 heterozygosity (peddy, `plink --check-sex`) or male-specific depth, then align
 XX samples to a reference with chrY masked or call chrX and chrY as haploid in
 XY samples. [docs/chrY.md](docs/chrY.md) has the numbers and sources
