@@ -119,19 +119,6 @@ that sequence matches more than one place, as in a repeat or a duplicated gene,
 one rs ID maps to several positions
 [(Biostars)](https://www.biostars.org/p/2323/)
 
-### A/T and C/G SNPs have no strand
-
-For most SNPs the alleles show which strand a file reports, because A/G on one
-strand is T/C on the other. An A/T or C/G SNP has the same alleles on both
-strands, so when two genotype files or a set of GWAS summary statistics and a
-reference panel are merged, the alleles cannot show whether to flip one of them.
-Merging tools drop these SNPs, or decide by allele frequency when it is far from
-0.5. Illumina arrays add a third convention, TOP/BOT, which is defined by the
-sequence around the SNP and matches neither the forward nor the reverse genomic
-strand.
-
-[(Illumina TOP/BOT)](https://www.illumina.com/documents/products/technotes/technote_topbot.pdf)
-
 ### Weird characters in FASTA sequence names
 
 In response to hg38 including a colon in sequence names, which conflicts with
@@ -235,11 +222,24 @@ chr1    106  A  ACA
 
 Two callers, or one caller run on two samples, can write the same insertion at
 different positions, and a comparison that matches records on position and
-alleles reports two different variants. `bcftools norm -f ref.fa` left-aligns
-each indel and trims it to the shortest representation, here the record at 100,
-so normalize both files before comparing them.
+alleles reports two different variants. There are three kinds of fix:
 
-[(Tan et al. 2015)](https://doi.org/10.1093/bioinformatics/btv112)
+- **Left-align and trim.** `bcftools norm -f ref.fa` and `vt normalize` shift
+  each indel to the leftmost position in the repeat and trim alleles to the
+  shortest form, here the record at 100. `bcftools norm -m-` also splits
+  multiallelic records, so that each ALT can be matched on its own
+  [(Tan et al. 2015)](https://doi.org/10.1093/bioinformatics/btv112)
+- **Expand to the whole repeat.** NCBI's SPDI and GA4GH's VRS use "fully
+  justified" normalization, which writes the variant as a replacement of the
+  entire ambiguous region (`CACACA` becoming `CACACACA`), so no position is
+  chosen arbitrarily
+  [(Holmes et al. 2020)](https://doi.org/10.1093/bioinformatics/btz856)
+  [(VRS)](https://vrs.ga4gh.org/en/stable/conventions/normalization.html)
+- **Compare haplotypes.** Normalization cannot merge a variant that one caller
+  writes as a single complex record and another as several nearby SNPs and
+  indels. RTG vcfeval and hap.py apply each file's variants to the reference and
+  compare the resulting haplotype sequences, which is how GIAB benchmarks are
+  scored [(Krusche et al. 2019)](https://doi.org/10.1038/s41587-019-0054-x)
 
 ### Humongous chromosomes
 
@@ -345,38 +345,30 @@ coordinates
 [(Aganezov et al. 2022)](https://doi.org/10.1126/science.abl3533)
 [(Behera et al. 2023)](https://doi.org/10.1186/s13059-023-02863-7)
 
-### Choosing a reference to align to
+### GRCh38 is several different FASTA files
 
-"GRCh38" is several FASTA files with the same coordinates and different
-sequence, and the choice changes which reads align where.
+The FASTA files distributed as "GRCh38" share coordinates but not sequence.
+NCBI's analysis sets, the usual choice for alignment, replace the chrY PARs and
+duplicate copies of centromeric arrays on chr5, 14, 19, 21 and 22 with N, so
+reads from those regions align to one copy instead of two, and they add an
+Epstein-Barr virus contig, chrEBV, to collect reads from the virus used to
+immortalize lymphoblastoid cell lines
+[(NCBI README)](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/000/001/405/GCA_000001405.15_GRCh38/seqs_for_alignment_pipelines.ucsc_ids/README_analysis_sets.txt).
+The full assembly instead includes ALT contigs, alternate haplotypes of regions
+such as the MHC, and an aligner that does not know which contigs are ALTs gives
+every read in those regions MAPQ 0, because it matches the chromosome and the
+ALT equally well
+[(bwa README-alt)](https://github.com/lh3/bwa/blob/master/README-alt.md).
 
-- **The full assembly** includes ALT contigs, alternate haplotypes of regions
-  such as the MHC, which add 109 Mbp spanning 60 Mbp of the primary chromosomes.
-  A read from one of these regions matches the chromosome and the ALT equally
-  well, so an aligner that ignores ALT contigs gives it MAPQ 0 and variant
-  callers skip it. bwa-mem handles ALT contigs when an `.alt` file sits next to
-  its index
-  [(bwa README-alt)](https://github.com/lh3/bwa/blob/master/README-alt.md)
-- **The NCBI analysis sets** leave out the ALT contigs in the no_alt version,
-  hard-mask the chrY PARs so PAR reads align to chrX, hard-mask duplicate copies
-  of centromeric arrays on chr5, 14, 19, 21 and 22, and add chrEBV to collect
-  reads from Epstein-Barr virus, which is used to immortalize lymphoblastoid
-  cell lines. The `plus_hs38d1` versions add the hs38d1 decoy sequences
-  [(NCBI README)](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/000/001/405/GCA_000001405.15_GRCh38/seqs_for_alignment_pipelines.ucsc_ids/README_analysis_sets.txt)
-- **The Genome in a Bottle reference**,
-  `GRCh38_GIABv3_no_alt_analysis_set_maskedGRC_decoys_MAP2K3_KMT2C_KCNJ18.fasta.gz`,
-  starts from the no_alt analysis set, hard-masks the false duplications and
-  contamination listed in the GRC exclusions file, and adds the FixItFelix
-  decoys for MAP2K3, KMT2C and KCNJ18. It also turns the non-ACGTN letters (see
-  Non-ACGT letters) into N. Alignments keep GRCh38 coordinates and avoid the
-  false duplications described above, which makes it a good default for GRCh38
-  [(GIAB notes)](https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/references/GRCh38/GRCh38_reference_update_to_GIABv3.ipynb)
-
-GRCh37 is split the same way: UCSC hg19 uses `chr` names and an older chrM (see
-mitochondrial reference), b37 uses `1` names and the rCRS, and hs37d5, which
-1000 Genomes phase 3 aligned to, is b37 plus decoys and EBV.
-
-[(Heng Li)](https://lh3.github.io/2017/11/13/which-human-reference-genome-to-use)
+Genome in a Bottle's GRCh38,
+`GRCh38_GIABv3_no_alt_analysis_set_maskedGRC_decoys_MAP2K3_KMT2C_KCNJ18.fasta.gz`,
+goes further: it also replaces the false duplications above with N, adds decoys
+for MAP2K3, KMT2C and KCNJ18, and turns the non-ACGTN letters (see Non-ACGT
+letters) into N, while keeping GRCh38 coordinates
+[(GIAB notes)](https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/references/GRCh38/GRCh38_reference_update_to_GIABv3.ipynb).
+GRCh37 has the same problem: UCSC hg19, b37 and hs37d5 differ in chromosome
+names, chrM (see mitochondrial reference), decoys and EBV
+[(Heng Li)](https://lh3.github.io/2017/11/13/which-human-reference-genome-to-use).
 
 ### The mitochondrial reference keeps an N for numbering
 
@@ -407,37 +399,13 @@ depth across the male-specific region instead of counting reads.
 
 [(Heng Li)](https://lh3.github.io/2017/11/13/which-human-reference-genome-to-use)
 
-### Four names for one RNA-seq strandedness
+### STAR writes MAPQ 255, "unavailable", for its best reads
 
-In a dUTP stranded library, the most common kind of stranded RNA-seq, read 1
-comes from the strand opposite the transcript. The tools name this setting
-differently:
-
-| Tool              | Setting for dUTP libraries |
-| ----------------- | -------------------------- |
-| TopHat, Cufflinks | `fr-firststrand`           |
-| HTSeq             | `--stranded reverse`       |
-| featureCounts     | `-s 2`                     |
-| Salmon            | `-l ISR` (paired end)      |
-| RSeQC             | `1+-,1-+,2++,2--`          |
-
-htseq-count defaults to `--stranded yes`, the opposite of dUTP, so on dUTP data
-it counts only reads from the antisense strand and most genes get almost no
-reads. Running Salmon with `-l A` reports the library type it detects.
-
-[(rnabio.org)](https://rnabio.org/module-09-appendix/0009/12/01/StrandSettings/)
-[(HTSeq)](https://htseq.readthedocs.io/en/latest/htseqcount.html)
-
-### MAPQ means something different in each aligner
-
-The SAM spec defines MAPQ as -10 log10 of the probability that the mapping
-position is wrong, with 255 meaning the value is unavailable. BWA-MEM writes at
-most 60 and bowtie2 at most 42. STAR writes 255 for uniquely mapped reads, the
-value the spec reserves for "unavailable", and 3, 1 or 0 for reads that map to
-2, 3 to 4, or more places. A `MAPQ >= 30` filter copied from one pipeline to
-another keeps different reads, and STAR has an option, `--outSAMmapqUnique`, to
-write a different value for unique reads because GATK filters out reads with
-MAPQ 255.
+The SAM spec reserves MAPQ 255 to mean the mapping quality is unavailable. STAR
+writes 255 for every uniquely mapped read, and 3, 1 or 0 for reads that map to
+2, 3 to 4, or more places, so its most confident alignments carry the value the
+spec uses for no information. GATK filters out reads with MAPQ 255, and STAR's
+`--outSAMmapqUnique 60` option exists to make its output usable there.
 
 [(SAM spec)](https://samtools.github.io/hts-specs/SAMv1.pdf)
 [(STAR manual)](https://github.com/alexdobin/STAR/blob/master/doc/STARmanual.pdf)
@@ -469,34 +437,6 @@ These poly-G tails do not match the genome and get soft-clipped or misaligned.
 fastp trims them by default when the read names show NextSeq or NovaSeq data.
 
 [(fastp)](https://github.com/OpenGene/fastp#polyg-tail-trimming)
-
-### Index hopping on patterned flow cells
-
-On Illumina's patterned flow cells, used by the HiSeq 3000/4000, HiSeq X and
-NovaSeq, free index primers left in a pooled library can extend another
-library's molecules during cluster amplification and give them the wrong index.
-Illumina puts the rate at 0.1-2% of reads. With single indexes, or dual indexes
-that reuse each index across samples, a hopped read has a valid index for
-another sample and is demultiplexed into it, where it looks like low-level
-contamination: a rare variant or a weakly expressed gene in a sample that has
-neither. In droplet single-cell data, hopped reads give a cell barcode
-transcripts from a cell in another sample
-[(Griffiths et al. 2018)](https://doi.org/10.1038/s41467-018-05083-x). With
-unique dual indexes, where each index appears in one sample only, a hopped read
-has a pair of indexes that matches no sample, and the demultiplexer puts it in
-the undetermined reads.
-
-[(Illumina)](https://www.illumina.com/techniques/sequencing/ngs-library-prep/multiplexing/index-hopping.html)
-
-### Three quality scores on a NovaSeq
-
-The NovaSeq 6000 reports each base with one of three quality scores, 12, 23 or
-37, and the NovaSeq X also bins its scores into three values. A quality cutoff
-anywhere from 13 to 23 therefore keeps the same bases, and a tool that models
-base quality as a continuous error rate, such as a variant caller or base
-quality recalibration, gets three distinct values to work with.
-
-[(Illumina)](https://knowledge.illumina.com/instrumentation/novaseq-6000/instrumentation-novaseq-6000-reference_material-list/000002465)
 
 ## See also
 
