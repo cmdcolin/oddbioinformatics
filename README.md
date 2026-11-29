@@ -84,10 +84,17 @@ Ensembl 113 GFF3   1             CDS  69037  70008
 RefSeq GFF3        NC_000001.11  CDS  69037  70008
 ```
 
-Both GTF files put the missing three bases, 70006-70008, in a separate
+Ensembl's GTF and UCSC's `hg38.ncbiRefSeq.gtf` also end the CDS at 70005. All
+four GTF files put the missing three bases, 70006-70008, in a separate
 `stop_codon` line. A converter that copies CDS coordinates from one format to
 the other makes every CDS three bases too long or too short, and on the minus
 strand the bases are missing from the start coordinate instead of the end.
+
+Not every GTF writer follows the GTF convention. gffread 0.12.7 merges the stop
+codon into the CDS when it reads a GTF, and its GTF output (`-T`) keeps it
+there: converting the GFF3 above gives a GTF whose CDS ends at 70008 with no
+`stop_codon` line, and so does passing a compliant GTF through it. Whether the
+CDS in a given GTF includes the stop codon depends on the program that wrote it.
 
 [(GTF2.2 spec)](http://mblab.wustl.edu/GTF22.html)
 [(GFF3 spec)](https://github.com/the-sequence-ontology/specifications/blob/master/gff3.md)
