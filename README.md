@@ -15,8 +15,8 @@ Figures keep the licenses of their original sources; the text is CC0
 
 ![The same four bases as BED 2-6 and as GFF 3-6](img/coordinates.svg)
 
-The same feature is `chr1 100 200` in BED and `chr1 101 200` in GFF. samtools
-uses both at once: 1-based region strings on its command line, a 0-based C API
+One feature is `chr1 100 200` in BED and `chr1 101 200` in GFF. samtools uses
+both at once: 1-based region strings on its command line, a 0-based C API
 underneath. Bioconductor's GRanges is 1-based, so rtracklayer's import() quietly
 adds 1 to every BED start, and logic ported between R and Python comes out off
 by one. AGC, the archive format OpenHGL ships in, is 0-based and closed:
@@ -41,7 +41,7 @@ base within its codon. The two agree at 0 and swap 1 and 2, so copying the
 number across mistranslates every exon where it isn't 0.
 [(GFF3 spec)](https://github.com/the-sequence-ontology/specifications/blob/master/gff3.md)
 
-### GTF leaves the stop codon out of the CDS, except when it doesn't
+### GTF files disagree on whether the CDS includes the stop codon
 
 GFF3 includes the stop codon in the CDS. GTF 2.2 leaves it out of both the CDS
 and the 3'UTR and gives it a `stop_codon` line of its own. The last CDS of OR4F5
@@ -105,7 +105,7 @@ spec now bans commas (they clash with the SA tag) and recommends
 `{HLA-A*01:01:01:01}:1-100`
 [(SAM spec)](https://samtools.github.io/hts-specs/SAMv1.pdf)
 
-### Lowercase means repeat
+### Lowercase bases in reference FASTA mark repeats
 
 UCSC and Ensembl FASTAs write repeats in lowercase, about half the human genome.
 Uppercasing the input discards that annotation, and treating lowercase as masked
@@ -147,7 +147,7 @@ expand them to the whole repeat
 vcfeval and hap.py compare the resulting haplotypes instead
 [(Krusche et al. 2019)](https://doi.org/10.1038/s41587-019-0054-x)
 
-### Humongous chromosomes
+### Chromosomes too long for BAI and BAM
 
 Wheat chromosomes average 806 Mbp, past BAI/TBI's 2^29 (~536 Mbp) limit, which
 is why CSI exists. Axolotl chromosomes reach 3.14 Gbp
@@ -156,7 +156,7 @@ is why CSI exists. Axolotl chromosomes reach 3.14 Gbp
 [(hts-specs #655)](https://github.com/samtools/hts-specs/issues/655). See also
 the [BAM index visualizer](https://cmdcolin.github.io/bam_index_visualizer/)
 
-### Humongous CIGAR strings
+### CIGAR strings too long for BAM
 
 BAM counts CIGAR operations in 16 bits. An ultra-long read with more than 65,535
 of them stores a placeholder `kSmN` CIGAR and puts the real one in a `CG` tag,
@@ -192,10 +192,10 @@ quantifier splits the reads between them.
 
 ### RefSeq and Ensembl disagree about transcripts
 
-The same gene can have different exons in each, so a variant can be missense in
-one and intronic in the other, and RefSeq transcripts can differ in sequence
-from the genome. MANE Select is the one transcript per gene they agree on
-[(Morales et al. 2022)](https://www.nature.com/articles/s41586-022-04558-8)
+A gene can have different exons in RefSeq and Ensembl, so a variant can be
+missense in one and intronic in the other, and RefSeq transcripts can differ in
+sequence from the genome. MANE Select is the one transcript per gene they agree
+on [(Morales et al. 2022)](https://www.nature.com/articles/s41586-022-04558-8)
 
 ### Transcripts with an incomplete CDS
 
@@ -231,15 +231,15 @@ version also masks the false duplications and turns IUPAC letters into N
 hg19, b37 and hs37d5 differ the same way
 [(Heng Li)](https://lh3.github.io/2017/11/13/which-human-reference-genome-to-use)
 
-### The reference carries the minor allele at two million sites
+### GRCh38 has the minor allele at two million sites
 
-About 70% of the reference is one donor, so at ~2 million sites it carries the
-rarer allele [(Ballouz et al. 2019)](https://doi.org/10.1186/s13059-019-1774-4).
+About 70% of GRCh38 is one donor, so at ~2 million sites it carries the rarer
+allele [(Ballouz et al. 2019)](https://doi.org/10.1186/s13059-019-1774-4).
 There, a person with two common alleles gets a hom-alt call, and a person with
 two rare, possibly pathogenic, alleles has no VCF record at all
 [(Barbitoff et al. 2018)](https://doi.org/10.1038/gim.2017.168)
 
-### T2T-CHM13 is two people
+### T2T-CHM13's chrY comes from a different person
 
 CHM13 has no Y, so the chrY in T2T-CHM13v2.0 comes from HG002, an unrelated man.
 HG002 is also an HPRC sample, so a collection with both, such as OpenHGL, counts
@@ -264,7 +264,7 @@ and b37 [(NCBI)](https://www.ncbi.nlm.nih.gov/nuccore/NC_012920)
 
 ## Alignment
 
-### Women find chrY reads in their own genome
+### XX genomes from consumer sequencing have reads on chrY
 
 People who buy consumer whole-genome sequencing get a BAM file and open it in a
 genome browser, and an XX customer finds hundreds of thousands of reads on chrY.
@@ -280,7 +280,7 @@ The SAM spec reserves 255 for "unavailable", and STAR writes it for every unique
 read. GATK filters MAPQ 255, hence STAR's `--outSAMmapqUnique 60`
 [(STAR manual)](https://github.com/alexdobin/STAR/blob/master/doc/STARmanual.pdf)
 
-### The XS tag means two unrelated things
+### XS is an alignment score in bwa and a strand in HISAT2
 
 In bwa and bowtie2, `XS:i` is the second-best alignment score. In TopHat, HISAT2
 and STAR, `XS:A` is the transcript strand of a spliced read, which Cufflinks and

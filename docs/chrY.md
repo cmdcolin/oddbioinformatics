@@ -10,7 +10,7 @@ here.
 Depth below is relative to the autosomal mean, so one copy of a chromosome is
 0.5x.
 
-## Where the reads come from
+## Sources of chrY reads in an XX sample
 
 NA12878, an XX female sequenced to ~35x by 1000 Genomes, has 884,578 reads on
 chrY, 14% of an XY sample's 6,118,277. They map to three kinds of sequence chrY
@@ -31,7 +31,7 @@ shares with the rest of the genome:
 Outside those blocks, an XY sample has a flat 0.48x across the male-specific
 region (MSY) and NA12878 has 0.015x, in short spikes rather than a plateau.
 
-## A mother's chrY reads look like her daughter's, not her son's
+## An XX mother's chrY depth matches her XX daughter's, not her XY sons'
 
 The Platinum Pedigree Consortium aligned NA12878's whole family with one
 pipeline. Her sons' Y came from their father, so comparing her reads with theirs
@@ -55,7 +55,7 @@ alleles.
 
 [(Platinum Pedigree Consortium)](https://github.com/Platinum-Pedigree-Consortium/Platinum-Pedigree-Datasets)
 
-## Yet her chrY reads match her son's Y at 99.8%
+## An XX sample's chrY reads are 99.8% identical to her son's Y
 
 Over chrY:13-20 Mb, at positions where both samples have reads:
 
@@ -66,9 +66,9 @@ Over chrY:13-20 Mb, at positions where both samples have reads:
 | NA12878 (XX) and her son NA12882            | 99.8375%    | 887                 |
 | NA12878 (XX) and NA12891, an unrelated Y    | 99.8317%    | 893                 |
 
-A high percent identity says nothing here. It ignores the 92% of the window
-where she has no reads, which is the evidence she has no Y, and she is as close
-to a stranger's Y as to her son's.
+A 99.8% match to a Y does not show that she has one. The comparison ignores the
+92% of the window where she has no reads, which is the evidence she has no Y,
+and she is as close to a stranger's Y as to her son's.
 
 ![Sources of an XX sample's chrY reads, and her 99.8% match to her son's Y](../img/chry_composite.png)
 
@@ -77,7 +77,7 @@ Depth is what separates the groups: 0.003-0.004x for the XX samples against
 from her four sons would add about ten reads across this window, far below the
 ~6,600 artifact reads.
 
-## A complete Y reference halves her count
+## T2T-CHM13 halves an XX sample's chrY read count
 
 With the same pipeline, NA12878 has 156,293 chrY reads on GRCh38 and 71,519 on
 T2T-CHM13v2, while her son's count rises because the complete Y is 5 Mb longer.
