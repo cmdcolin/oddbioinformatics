@@ -5,7 +5,7 @@ trip up genome browsers, annotation pipelines, aligners and variant callers
 
 This document was split off from
 [oddgenes](https://github.com/cmdcolin/oddgenes/). See that document for
-interesting genome related things things that could break the assumptions built
+interesting genome related things that could break the assumptions built
 into bioinformatics software, and
 [oddbiology](https://github.com/cmdcolin/oddbiology/) for more general weird bio
 
@@ -184,17 +184,6 @@ genome. A tool that uppercases its input discards the repeat annotation without
 a warning, and a tool that treats lowercase as masked skips those bases
 [(UCSC FAQ)](https://genome.ucsc.edu/FAQ/FAQdownloads.html)
 
-### samtools faidx needs equal line lengths
-
-A `.fai` index holds one line length and one byte count per sequence, and
-samtools computes the file offset of a base from them. Every line of a sequence
-except the last must therefore be the same length, so a FASTA that was edited by
-hand, or concatenated from files wrapped at 60 and at 70 within one sequence,
-fails to index. Line lengths may differ between sequences. `seqkit seq -w 60`
-rewraps a file to one width.
-
-[(htslib faidx)](https://www.htslib.org/doc/faidx.html)
-
 ### FASTQ has two quality offsets
 
 Each quality character in a FASTQ file is a Phred score plus an ASCII offset.
@@ -357,18 +346,6 @@ translation. HGVS counts from the initiator methionine, so every residue number
 in the older literature for HBB is one lower. Proteins that lose a signal
 peptide have the same offset with a larger number, so check which numbering a
 paper used before matching its variants to a database.
-
-[(HGVS)](https://hgvs-nomenclature.org/)
-
-### HGVS c. numbering has no zero
-
-In an HGVS coding position, c.1 is the A of the ATG start codon, and the base
-before it is c.-1, with no c.0. Bases after the stop codon are c.\*1, c.\*2 and
-so on. An intronic base is numbered from the nearest exon: c.88+1 is the first
-base of the intron after c.88, and c.89-1 is the last base of the intron before
-c.89. The numbering follows the coding sequence of one transcript, so the same
-genomic variant has a different c. name on each transcript of a gene, and a full
-HGVS name includes the transcript accession, as in NM_000518.5:c.20A>T.
 
 [(HGVS)](https://hgvs-nomenclature.org/)
 
