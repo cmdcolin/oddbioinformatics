@@ -298,4 +298,10 @@ depth across the male-specific region instead of counting reads.
 
 [(Heng Li)](https://lh3.github.io/2017/11/13/which-human-reference-genome-to-use)
 
+## See also
+
+- [oddgenes](https://github.com/cmdcolin/oddgenes): biology that breaks the
+  assumptions built into bioinformatics software
+- [oddbiology](https://github.com/cmdcolin/oddbiology): weird biology in general
+
 ## Send PRs for more things!
