@@ -454,6 +454,28 @@ GRCh37 has the same problem: UCSC hg19, b37 and hs37d5 differ in chromosome
 names, chrM (see mitochondrial reference), decoys and EBV
 [(Heng Li)](https://lh3.github.io/2017/11/13/which-human-reference-genome-to-use).
 
+### The reference carries the minor allele at two million sites
+
+About 70% of the human reference comes from one donor, RP11, and at around two
+million sites in the 1000 Genomes data the reference base is the less common
+allele [(Ballouz et al. 2019)](https://doi.org/10.1186/s13059-019-1774-4). Read
+as a person, the reference has a high genetic risk of type 1 diabetes and other
+disorders [(Chen and Butte 2011)](https://pubmed.ncbi.nlm.nih.gov/21121051/).
+
+A VCF lists differences from the reference, so at these sites its meaning runs
+backwards. A person homozygous for the common allele gets a homozygous alternate
+call, and a person with two copies of the rare allele, which may be the
+pathogenic one, matches the reference and has no record at all. A clinical
+pipeline that reads only variant records misses those genotypes, and annotation
+tools have been built to add the reference-minor sites back
+[(Barbitoff et al. 2018)](https://doi.org/10.1038/gim.2017.168).
+
+Replacing each minor allele with the major allele gives a consensus reference.
+In Ballouz et al.'s test it reduced the homozygous variants called per genome
+from about 1.5 million to about 0.5 million, and a pan-human consensus reference
+reduced RNA-seq mapping errors for every individual tested
+[(Kaminow et al. 2022)](https://doi.org/10.1101/gr.275613.121).
+
 ### T2T-CHM13 is two people
 
 CHM13 is a cell line from a complete hydatidiform mole, a conception that
