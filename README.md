@@ -104,14 +104,25 @@ through `gffread -T` comes out with a CDS that ends at 70008 and no `stop_codon`
 line.
 
 AUGUSTUS, which writes GTF unless asked for GFF3, also includes the stop codon
-by default. Its `stopCodonExcludedFromCDS` option is false in the source and in
-the human, fly and arabidopsis parameter files, and its own documentation
-disagrees with itself about what that means: the manual says "The CDS excludes
-the stop codon (unless stopCodonExcludedFromCDS=false)", describing the default
-as the exception, and the comment in the fly parameter file says to "make this
-'true' if the CDS includes the stop codon", which is the reverse of what the
-option does. Whether the CDS in a given GTF includes the stop codon depends on
-the program that wrote it.
+by default, and unlike gffread it still writes the `stop_codon` line, so the two
+features overlap. AUGUSTUS 3.5.0 on its own example sequence with
+`--species=human`:
+
+```
+default                           CDS         6494  6903
+                                  stop_codon  6901  6903
+--stopCodonExcludedFromCDS=true   CDS         6494  6900
+                                  stop_codon  6901  6903
+```
+
+The option is false in the source and in the human, fly and arabidopsis
+parameter files, and the documentation disagrees with itself about what that
+means: the manual says "The CDS excludes the stop codon (unless
+stopCodonExcludedFromCDS=false)", describing the default as the exception, and
+the comment in the fly parameter file says to "make this 'true' if the CDS
+includes the stop codon", which is the reverse of what the option does. Whether
+the CDS in a given GTF includes the stop codon depends on the program that wrote
+it.
 
 [(GTF2.2 spec)](http://mblab.wustl.edu/GTF22.html)
 [(GFF3 spec)](https://github.com/the-sequence-ontology/specifications/blob/master/gff3.md)
