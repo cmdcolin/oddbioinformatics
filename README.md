@@ -75,11 +75,11 @@ whose value is not 0.
 UCSC's alignment formats count some minus-strand positions from the far end of
 the sequence. In a PSL line on the `-` strand, qStart and qEnd are positions on
 the forward strand of the query, but the block starts in qStarts are positions
-on the reverse complement, so a forward-strand block start is qSize minus the
-block's end. In MAF, the start of a row on the `-` strand counts from the end of
-the source sequence, so the forward-strand start is srcSize - start - size. A
-parser that reads every number as a forward-strand position puts minus-strand
-blocks at their mirror image on the sequence.
+on the reverse complement, so a block's forward-strand start is qSize -
+(qStarts[i] + blockSizes[i]). In MAF, the start of a row on the `-` strand
+counts from the end of the source sequence, so the forward-strand start is
+srcSize - start - size. A parser that reads every number as a forward-strand
+position puts minus-strand blocks at their mirror image on the sequence.
 
 [(UCSC formats)](https://genome.ucsc.edu/FAQ/FAQformat.html)
 
@@ -121,10 +121,12 @@ one rs ID maps to several positions
 
 ### Weird characters in FASTA sequence names
 
-In response to hg38 including a colon in sequence names, which conflicts with
-commonly used representation of a range as chr1:1-100 for example (note:
-SAMv1.pdf contains a regex to help resolve this), people analyzed meta-character
-frequencies in sequence names
+Widely used hg38 FASTAs, such as the Broad's `Homo_sapiens_assembly38.fasta`,
+include HLA allele contigs named like `HLA-A*01:01:01:01`. The colons clash with
+region strings such as `chr1:1-100`, and the VCF spec at the time banned colons
+in contig names outright, to keep breakend notation parseable
+[(hts-specs #258)](https://github.com/samtools/hts-specs/issues/258). In
+response, people counted the punctuation that appears in real sequence names
 [(hts-specs #291)](https://github.com/samtools/hts-specs/issues/291)
 
 ```
@@ -248,9 +250,9 @@ average 806Mbp, past the 2^29-1 (~536Mbp) ceiling that the BAI/TBI binning
 strategy imposes, which is why the CSI index format exists.
 
 The axolotl goes further: individual chromosomes of 3.14 Gbp
-[(Smith et al. 2019)](https://genome.cshlp.org/content/29/2/317.long) (2019),
-almost the size of the whole human genome, and past the 2^31-1 (~2.15Gbp) limit
-on chromosome length in BAM and CRAM, so bgzip/tabix SAM gets used instead
+[(Smith et al. 2019)](https://genome.cshlp.org/content/29/2/317.long), almost
+the size of the whole human genome, and past the 2^31-1 (~2.15Gbp) limit on
+chromosome length in BAM and CRAM, so bgzip/tabix SAM gets used instead
 (discussion
 [(hts-specs #655)](https://github.com/samtools/hts-specs/issues/655))
 
@@ -288,13 +290,13 @@ join between an old table and a current annotation drops those genes.
 
 ### PAR genes are annotated twice
 
-The pseudoautosomal regions are the same sequence on chrX and chrY (see sex
-chromosomes), and GENCODE annotates the genes in them on both. In releases 25 to
-43 the chrY copy has the chrX gene ID with `_PAR_Y` appended, so a script that
-strips everything after the dot to remove the version number gets the same gene
-ID twice. From release 44 the chrY copies have separate IDs, so one gene has two
-unrelated IDs. In both cases a quantifier given both copies splits the reads
-between them.
+The pseudoautosomal regions are the same sequence on chrX and chrY (see XX
+samples have reads on chrY), and GENCODE annotates the genes in them on both. In
+releases 25 to 43 the chrY copy has the chrX gene ID with `_PAR_Y` appended, so
+a script that strips everything after the dot to remove the version number gets
+the same gene ID twice. From release 44 the chrY copies have separate IDs, so
+one gene has two unrelated IDs. In both cases a quantifier given both copies
+splits the reads between them.
 
 [(GENCODE)](https://www.gencodegenes.org/pages/faq.html)
 
@@ -339,8 +341,8 @@ GRCh38 contains about 1.2 Mbp of falsely duplicated sequence, including regions
 on chr21. Reads from a real single-copy gene split between the true copy and the
 false one, both get MAPQ 0, and variant callers skip the gene; medically
 relevant genes such as KCNE1 and U2AF1 are affected. T2T-CHM13 fixes this, and
-for GRCh38 the FixItFelix reference masks the false copies while keeping the
-coordinates
+for GRCh38 the FixItFelix and GIAB references mask the false copies while
+keeping the coordinates (see GRCh38 is several different FASTA files)
 
 [(Aganezov et al. 2022)](https://doi.org/10.1126/science.abl3533)
 [(Behera et al. 2023)](https://doi.org/10.1186/s13059-023-02863-7)
@@ -418,9 +420,9 @@ Each quality character in a FASTQ file is a Phred score plus an ASCII offset.
 Sanger and Illumina 1.8 onward add 33, so `I` is quality 40, while Illumina 1.3
 to 1.7 added 64, so `h` is quality 40. Which offset a file uses has to be
 guessed from the range of characters in it. Read a Phred+64 file as Phred+33 and
-every base gains 31 points of quality; read it the other way and the scores go
-negative. Illumina pipelines before 1.3 wrote Solexa scores, a log-odds of error
-that goes down to -5, with the same offset of 64.
+every base gains 31 points of quality; read it the other way and every score
+below 31 goes negative. Illumina pipelines before 1.3 wrote Solexa scores, a
+log-odds of error that goes down to -5, with the same offset of 64.
 
 `@` is ASCII 64, quality 31 under Phred+33, so a quality line can start with the
 same character as a record header. A parser that finds records by looking for
