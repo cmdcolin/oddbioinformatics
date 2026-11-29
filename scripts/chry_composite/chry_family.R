@@ -40,10 +40,10 @@ windows <- read.delim(file.path(DATA, "windows.tsv")) %>%
 
 people <- tribble(
   ~column,               ~label,                              ~colour,
-  "NA12878_mother",      "XX  NA12878 · mother",              FEMALE,
-  "NA12879_daughter",    "XX  NA12879 · her daughter",        FEMALE_L,
-  "NA12882_son",         "XY  NA12882 · her son",             MALE,
-  "NA12889_unrel_male",  "XY  NA12889 · her father-in-law",   MALE_L
+  "NA12878_mother",      "XX  NA12878",              FEMALE,
+  "NA12879_daughter",    "XX  NA12879",        FEMALE_L,
+  "NA12882_son",         "XY  NA12882",             MALE,
+  "NA12889_unrel_male",  "XY  NA12889",   MALE_L
 )
 
 tracks <- windows %>%
@@ -79,8 +79,8 @@ family <- depth_panel(filter(tracks, mb < 30), "chrY 2.8–26.6 Mb: Yp and proxi
   depth_panel(filter(tracks, mb > 50), "near PAR2", c(56.7, 56.85), FALSE) +
   plot_layout(widths = c(12, 1.1)) +
   plot_annotation(
-    title = "chrY read depth in one family, GRCh38, DRAGEN v4.2.4",
-    subtitle = "The two XX samples have no Y chromosome. Dashed line: one copy of a haploid chromosome (0.5x).",
+    title = "chrY read depth in CEPH pedigree 1463, GRCh38, DRAGEN v4.2.4",
+    subtitle = "Dashed line: one copy of a chromosome (0.5x).",
     caption = "x: chrY position (Mb) · y: depth ÷ autosomal mean, 10 kb windows",
     theme = base_theme + theme(plot.caption = element_text(colour = MUTED, size = 10.5, hjust = 0.5)))
 
@@ -88,9 +88,9 @@ ggsave(file.path(OUT, "chry_family.png"), family, width = 14.4, height = 8.4, dp
 
 others <- tribble(
   ~column,               ~label,
-  "NA12879_daughter",    "XX  NA12879 · her daughter",
-  "NA12882_son",         "XY  NA12882 · her son",
-  "NA12889_unrel_male",  "XY  NA12889 · her father-in-law"
+  "NA12879_daughter",    "XX  NA12879",
+  "NA12882_son",         "XY  NA12882",
+  "NA12889_unrel_male",  "XY  NA12889"
 )
 
 pairs <- windows %>%
@@ -112,7 +112,7 @@ scatter <- ggplot(pairs, aes(pmax(mother, FLOOR), pmax(other, FLOOR), colour = c
   scale_x_log10(breaks = c(0.01, 0.1, 1), labels = c("0.01", "0.1", "1")) +
   scale_y_log10(breaks = c(0.01, 0.1, 1, 10, 100), labels = c("0.01", "0.1", "1", "10", "100")) +
   facet_wrap(~label, nrow = 1) +
-  labs(title = "Depth in each 10 kb chrY window, NA12878 (XX, mother) against three relatives",
+  labs(title = "Depth in each 10 kb chrY window, NA12878 (XX) against NA12879, NA12882 and NA12889",
        x = "NA12878 depth ÷ autosomal mean", y = "relative's depth ÷ autosomal mean") +
   guides(colour = guide_legend(override.aes = list(size = 3, alpha = 1))) +
   base_theme +
@@ -121,11 +121,11 @@ scatter <- ggplot(pairs, aes(pmax(mother, FLOOR), pmax(other, FLOOR), colour = c
 
 sharing <- tribble(
   ~label,                                ~pct,  ~colour,
-  "XX  NA12879\nher daughter",           97.7,  FEMALE_L,
-  "XY  NA12882\nher son",                21.6,  MALE,
-  "XY  NA12886\nher son",                18.3,  MALE,
-  "XY  NA12889\nher father-in-law",      15.2,  MALE_L,
-  "XY  NA12891\nher father",             39.0,  MALE_L
+  "XX  NA12879",           97.7,  FEMALE_L,
+  "XY  NA12882",                21.6,  MALE,
+  "XY  NA12886",                18.3,  MALE,
+  "XY  NA12889",      15.2,  MALE_L,
+  "XY  NA12891",             39.0,  MALE_L
 ) %>% mutate(label = factor(label, levels = label))
 
 bars <- ggplot(sharing, aes(label, pct, fill = colour)) +
@@ -134,7 +134,7 @@ bars <- ggplot(sharing, aes(label, pct, fill = colour)) +
   scale_fill_identity() +
   scale_y_continuous(limits = c(0, 108), breaks = c(0, 50, 100), expand = expansion(0)) +
   labs(title = "Share of the 1,003 non-reference alleles in NA12878's chrY reads (X-transposed region) found in each relative",
-       x = NULL, y = "% of her alleles") +
+       x = NULL, y = "% of NA12878's alleles") +
   base_theme +
   theme(axis.text.x = element_text(colour = INK2, size = 10.5))
 

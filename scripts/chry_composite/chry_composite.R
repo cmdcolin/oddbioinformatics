@@ -1,23 +1,18 @@
 #!/usr/bin/env Rscript
 # chry_composite.R — builds img/chry_composite.png
 #
-# Five panels on why an XX sample's chrY reads match a male sample's Y at 99.8%:
-#   A  chrY ideogram with the regions that attract reads
-#   B  chrY depth for NA12882 (XY) above his mother NA12878 (XX), with their
-#      PAR1 reads realigned against a reference that keeps chrY PAR
-#   C  identity scored as differing positions, on the 546,417 positions she covers
-#   D  the coverage that percentage was computed on
-#   E  MSY depth, the measurement that does separate XX from XY
+#   A  chrY ideogram with the regions where XX samples get reads
+#   B  chrY depth for NA12882 (XY) and NA12878 (XX), with their PAR1 reads
+#      realigned to a reference that keeps chrY PAR
+#   C  where NA12878's MAPQ >= 30 chrY reads go when realigned to T2T-CHM13
+#   D  depth across the MSY, which separates XX from XY samples
 #
 # Samples are CEPH pedigree 1463 from the Platinum Pedigree Consortium, DRAGEN
-# v4.2.4 against GRCh38: NA12878 (XX), her sons NA12882 and NA12886, her husband
-# NA12877, his father NA12889 (the Y her sons carry), her father NA12891 (an
-# unrelated Y), her daughter NA12879.
+# v4.2.4 against GRCh38.
 #
 #   usage:  Rscript chry_composite.R [data_dir] [output.png]
 #
-# make_inputs.sh regenerates data_dir from the public BAMs; the counts quoted in
-# panels C and D come from analysis.py and are hard-coded below.
+# make_inputs.sh and chm13_realign.sh regenerate data_dir from the public BAMs.
 
 suppressPackageStartupMessages({
   library(ggplot2); library(dplyr); library(tidyr); library(readr)
@@ -56,7 +51,7 @@ norm <- read.delim(file.path(DATA, "counts.tsv"), header = FALSE,
                    col.names = c("sample", "reads", "q30", "auto"))
 wdr <- read.delim(file.path(DATA, "windows.tsv"))
 
-LV <- c("son", "son · PAR-kept", "mother", "mother · PAR-kept")
+LV <- c("NA12882", "NA12882 · PAR kept", "NA12878", "NA12878 · PAR kept")
 
 parbins <- function(f, sample) {
   a <- norm$auto[norm$sample == sample]
@@ -68,16 +63,16 @@ parbins <- function(f, sample) {
 cov <- bind_rows(
   wdr %>% transmute(mb = start/1e6,
                     rel = ifelse(nfrac >= 0.5, NA_real_, pmax(NA12882_son, FLOOR)),
-                    series = LV[1], panel = "XY  NA12882 son"),
+                    series = LV[1], panel = "XY  NA12882"),
   parbins("NA12882_son.parwin.regions.bed.gz", "NA12882_son") %>%
-    mutate(series = LV[2], panel = "XY  NA12882 son"),
+    mutate(series = LV[2], panel = "XY  NA12882"),
   wdr %>% transmute(mb = start/1e6,
                     rel = ifelse(nfrac >= 0.5, NA_real_, pmax(NA12878_mother, FLOOR)),
-                    series = LV[3], panel = "XX  NA12878 mother"),
+                    series = LV[3], panel = "XX  NA12878"),
   parbins("NA12878_mother.parwin.regions.bed.gz", "NA12878_mother") %>%
-    mutate(series = LV[4], panel = "XX  NA12878 mother")
+    mutate(series = LV[4], panel = "XX  NA12878")
 ) %>% mutate(series = factor(series, levels = LV),
-             panel = factor(panel, levels = c("XY  NA12882 son", "XX  NA12878 mother")))
+             panel = factor(panel, levels = c("XY  NA12882", "XX  NA12878")))
 
 REGIONS <- tribble(
   ~start, ~end,   ~label,           ~kind,
@@ -117,7 +112,7 @@ pA <- ggplot() +
   theme(axis.text.x = element_blank(), axis.text.y = element_text(colour = NA, size = 8.5),
         axis.title.y = element_text(colour = NA, size = 9), panel.grid = element_blank())
 
-parlab <- data.frame(mb = 3.4, rel = 25, panel = factor("XY  NA12882 son", levels = levels(cov$panel)))
+parlab <- data.frame(mb = 3.4, rel = 25, panel = factor("XY  NA12882", levels = levels(cov$panel)))
 
 pB <- ggplot(cov, aes(x = mb)) +
   geom_ribbon(aes(ymin = FLOOR, ymax = rel, fill = series), outline.type = "upper") +
@@ -130,45 +125,37 @@ pB <- ggplot(cov, aes(x = mb)) +
   scale_y_log10(limits = c(FLOOR, YTOP), breaks = c(0.01, 0.1, 0.5, 10, 100),
                 labels = c("0.01", "0.1", "0.5", "10", "100")) +
   scale_x_continuous(limits = c(0, CHRY), expand = c(0.005, 0)) +
-  labs(title = "B · chrY reads, son and mother",
+  labs(title = "B · chrY depth, NA12882 (XY) and NA12878 (XX)",
        y = "Y depth / autosomal depth", x = "chrY position (Mb)") +
   base_theme +
   theme(strip.text = element_text(colour = INK, size = 10.5, hjust = 0))
 
-## ---------------------------------------------------------------- what a % match measures
-d <- data.frame(
-  who = c("paternal grandfather & grandson · same Y",
-          "maternal grandfather & grandson · different Ys",
-          "mother & son · no Y in common",
-          "mother & maternal grandfather · no Y in common"),
-  diff = c(6, 72, 887, 893),
-  pct  = c(99.9989, 99.9864, 99.8375, 99.8317),
-  fill = c(MALE, MALE, FEMALE, FEMALE))
-d$who <- factor(d$who, levels = rev(d$who))
-pC <- ggplot(d, aes(diff, who, colour = fill)) +
-  geom_segment(aes(x = 4.6, xend = diff, yend = who), linewidth = BARW, lineend = "butt") +
-  geom_text(aes(label = sprintf("%s  ·  %s", format(diff, big.mark = ","), sprintf("%.4f%%", pct))),
-            hjust = -0.15, size = 3.4, colour = INK2) +
-  scale_colour_identity() +
-  scale_x_log10(limits = c(4.4, 20000), breaks = c(10, 100, 1000),
-                labels = c("10", "100", "1,000"), expand = c(0, 0)) +
-  labs(title = "C · differing positions for each pair",
-       subtitle = "over the 546,417 positions the mother covers",
-       x = "differing positions (log scale)", y = NULL) +
-  base_theme + theme(axis.text.y = element_text(size = 9, colour = INK2))
-
-e <- data.frame(
-  who = factor(c("XX  mother", "XY  son"), levels = c("XY  son", "XX  mother")),
-  pct = c(7.8, 100), fill = c(FEMALE, MALE))
-pD <- ggplot(e, aes(pct, who, colour = fill)) +
-  geom_segment(aes(x = 0, xend = pct, yend = who), linewidth = BARW, lineend = "butt") +
-  geom_text(aes(label = sprintf("%.1f%%", pct)), hjust = -0.15, size = 3.4, colour = INK2) +
-  scale_colour_identity() +
-  scale_x_continuous(limits = c(0, 138), breaks = c(0, 50, 100), expand = c(0, 0)) +
-  labs(title = "D · coverage of chrY:13-20 Mb",
-       subtitle = "% of positions with any read; C uses only these",
+## ---------------------------------------------------------------- realignment to CHM13
+DEST <- c(chrX = "chrX", acrocentric = "acrocentric autosome", other_autosome = "other autosome",
+          unmapped = "unmapped", chrY_lowMAPQ = "chrY, MAPQ < 30", chrY_MAPQ30 = "chrY, MAPQ >= 30")
+DEST_COL <- c("chrX" = "#1baf7a", "acrocentric autosome" = "#eda100", "other autosome" = "#f5d48a",
+              "unmapped" = "#e1e0d9", "chrY, MAPQ < 30" = "#a9a8a0", "chrY, MAPQ >= 30" = "#3d3c38")
+REGION_LAB <- c(`X-transposed` = "X-transposed region", centromeric_satellite = "centromeric beta satellite",
+                proximal_PAR2_satellite = "beta satellite near PAR2", other_MSY = "rest of the MSY")
+re <- read.delim(file.path(DATA, "chm13_realign.tsv")) %>%
+  filter(sample == "NA12878") %>%
+  mutate(dest = factor(DEST[chm13_destination], levels = rev(DEST)),
+         region = factor(REGION_LAB[grch38_region], levels = rev(REGION_LAB))) %>%
+  group_by(region) %>% mutate(pct = 100 * reads / sum(reads), n = sum(reads)) %>% ungroup()
+totals <- re %>% distinct(region, n)
+pC <- ggplot(re, aes(pct, region, fill = dest)) +
+  geom_col(width = 0.62) +
+  geom_text(data = totals, aes(x = 101.5, y = region, label = format(n, big.mark = ",")),
+            inherit.aes = FALSE, hjust = 0, size = 3.3, colour = INK2) +
+  scale_fill_manual(values = DEST_COL, breaks = unname(DEST), name = NULL) +
+  scale_x_continuous(limits = c(0, 112), breaks = c(0, 50, 100), expand = c(0, 0)) +
+  labs(title = "C · NA12878's MAPQ >= 30 chrY reads realigned to T2T-CHM13",
+       subtitle = "by GRCh38 region · % of reads by CHM13 destination · read count at right",
        x = NULL, y = NULL) +
-  base_theme + theme(axis.text.y = element_text(size = 9, colour = INK2))
+  base_theme +
+  theme(axis.text.y = element_text(size = 9, colour = INK2), legend.position = "bottom",
+        legend.text = element_text(size = 8.6, colour = INK2), legend.key.size = unit(9, "pt")) +
+  guides(fill = guide_legend(nrow = 2))
 
 w <- read.delim(file.path(DATA, "windows.tsv")) %>% filter(nfrac < 0.5, class == "MSY unique")
 g <- w %>%
@@ -178,7 +165,7 @@ g <- w %>%
   mutate(karyo = ifelse(grepl("mother|daughter", sample), "XX", "XY"),
          sample = sub("_.*", "", sample), depth = pmax(depth, 0.001))
 g$sample <- factor(g$sample, levels = rev(c("NA12878","NA12879","NA12882","NA12886","NA12877","NA12889","NA12891")))
-pE <- ggplot(g, aes(depth, sample, colour = karyo)) +
+pD <- ggplot(g, aes(depth, sample, colour = karyo)) +
   geom_jitter(height = 0.18, size = 0.25, alpha = 0.25) +
   stat_summary(fun = median, geom = "point", size = 2.6, shape = 18) +
   geom_vline(xintercept = 0.5, linetype = "22", colour = AXISC, linewidth = 0.4) +
@@ -188,49 +175,23 @@ pE <- ggplot(g, aes(depth, sample, colour = karyo)) +
   scale_x_log10(breaks = c(0.001, 0.01, 0.1, 0.5, 1), labels = c("0.001","0.01","0.1","0.5","1"),
                 expand = expansion(mult = c(0.02, 0.06))) +
   scale_y_discrete(expand = expansion(add = c(0.6, 1.25)),
-                   labels = c(NA12878 = "XX  NA12878 mother", NA12879 = "XX  NA12879 daughter",
-                              NA12882 = "XY  NA12882 son", NA12886 = "XY  NA12886 son",
-                              NA12877 = "XY  NA12877 father", NA12889 = "XY  NA12889 paternal grandfather",
-                              NA12891 = "XY  NA12891 maternal grandfather")) +
+                   labels = function(x) paste(ifelse(x %in% c("NA12878", "NA12879"), "XX", "XY"), x, sep = "  ")) +
   coord_cartesian(clip = "off") +
-  labs(title = "E · depth in chrY windows with no chrX counterpart",
+  labs(title = "D · depth in chrY windows with no chrX counterpart",
        subtitle = "10 kb windows · diamond = median",
        x = "Y depth / autosomal depth", y = NULL) + base_theme
 
 left  <- pA / pB + plot_layout(heights = c(0.58, 2.55))
-right <- pC / pD / pE + plot_layout(heights = c(1.2, 0.62, 2.3))
+right <- pC / pD + plot_layout(heights = c(1.35, 2.3))
 
-
-## ---------------------------------------------------------------- the logical error
-errtxt <- data.frame(
-  y = c(4, 3, 2, 1),
-  n = c("1", "2", "3", "4"),
-  t = c("Identity is computed only where the mother has reads, 7.8% of the window. The 92% without reads, which shows she has no Y, is left out.",
-        "An unrelated man's Y scores 99.832% against the mother and her son's 99.837%, because the positions both cover are X-homologous, where any two people match.",
-        "The paternal grandfather and grandson have the same Y and differ at 6 positions, from errors or de novo mutations. Mother and son differ at 887.",
-        "Depth separates the groups: a Y/autosomal depth ratio of 0.004 means no Y, 0.5 means one copy, and no sample falls in the hundred-fold gap."))
-
-pErr <- ggplot(errtxt) +
-  annotate("rect", xmin = 0, xmax = 10, ymin = 0.4, ymax = 4.6, fill = "#f4efe6", colour = "#e0d6c2", linewidth = 0.4) +
-  geom_text(aes(x = 0.16, y = y, label = n), hjust = 0, size = 4.2, colour = "#b5651d", fontface = "bold") +
-  geom_text(aes(x = 0.42, y = y, label = t), hjust = 0, size = 3.9, colour = INK) +
-  scale_x_continuous(limits = c(0, 10), expand = c(0, 0)) +
-  scale_y_continuous(limits = c(0.3, 5.35), expand = c(0, 0)) +
-  labs(title = "Reading the 99.8% figure") +
-  theme_void(base_size = 12) +
-  theme(plot.background = element_rect(fill = SURFACE, colour = NA),
-        plot.title = element_text(colour = INK, size = 12.5, hjust = 0, margin = margin(0, 0, 4, 4)),
-        plot.margin = margin(4, 4, 2, 4))
-
-top <- (wrap_elements(full = left) | wrap_elements(full = right)) +
-  plot_layout(widths = c(1, 1.18))
-fig <- (top / pErr) + plot_layout(heights = c(1, 0.26)) +
+fig <- (wrap_elements(full = left) | wrap_elements(full = right)) +
+  plot_layout(widths = c(1, 1.18)) +
   plot_annotation(
-    title = "Sources of chrY reads in XX samples, and their 99.8% identity to a son's Y",
+    title = "chrY-aligned reads in an XX sample, NA12878: where they align, where they go on T2T-CHM13, and MSY depth by sample",
     subtitle = "CEPH pedigree 1463 · Platinum Pedigree DRAGEN v4.2.4 on GRCh38 · depth ratios from 10 kb windows over a 5 Mb chr20 baseline",
     theme = theme(plot.title = element_text(size = 12, colour = INK),
                   plot.subtitle = element_text(size = 8, colour = MUTED),
                   plot.background = element_rect(fill = SURFACE, colour = NA)))
 
-ggsave(OUT, fig, width = 14.4, height = 9.0, dpi = 172, bg = SURFACE)
-cat("wrote chry_composite.png\n")
+ggsave(OUT, fig, width = 14.4, height = 7.6, dpi = 172, bg = SURFACE)
+cat("wrote", OUT, "\n")

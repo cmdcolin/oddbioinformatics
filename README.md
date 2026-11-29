@@ -243,8 +243,9 @@ chrY, 3% of NA12882's (XY). Realigned to T2T-CHM13, which assembles the
 satellite arrays on the acrocentric short arms, 57% of the MAPQ >= 30 reads move
 to chrX or an autosome. 36% still align to chrY at MAPQ >= 30, from a source
 not established. Pipelines infer sex from depth across the male-specific
-region, 0.004x for NA12878 against ~0.5x for XY samples, or align XX samples to
-a reference without chrY. [docs/chrY.md](docs/chrY.md) has the numbers
+region, 0.004x for NA12878 against 0.35-0.50x for the XY samples in its
+pedigree, or align XX samples to a reference without chrY.
+[docs/chrY.md](docs/chrY.md) has the numbers
 [(Webster et al. 2019)](https://academic.oup.com/gigascience/article/8/7/giz074/5530326)
 
 ### STAR writes MAPQ 255 for uniquely mapped reads

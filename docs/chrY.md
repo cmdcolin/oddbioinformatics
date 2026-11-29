@@ -22,10 +22,10 @@ reference, so no reads land there.
 | beta satellite proximal to PAR2, 56.67-56.89 Mb | 48,351    | 9,960      |
 | rest of the male-specific region (MSY)          | 18,072    | 6,209      |
 
-The X-transposed region is ~99% identical to Xq21. Outside these regions an XY
-sample has a flat 0.48x across the MSY and NA12878 has 0.015x.
+The X-transposed region is ~99% identical to Xq21. Across the unique sequence of
+the MSY, NA12882 has 0.49x and NA12878 0.0039x.
 
-![Per-base chrY depth in three windows, XX vs XY](../img/chry_windows.png)
+![chrY depth in three 100 kb windows, NA12878 and NA12882](../img/chry_windows.png)
 
 ## Realignment of NA12878's chrY reads to T2T-CHM13
 
@@ -46,6 +46,8 @@ for NA12878, are in the MSY. Their source is not established here. Candidates
 include male DNA in the library and index hopping on the sequencing run, neither
 of which is tested.
 
+![chrY regions with reads in NA12878, their destinations on T2T-CHM13, and MSY depth by sample](../img/chry_composite.png)
+
 ## chrY depth by sample in one pedigree
 
 The Platinum Pedigree Consortium aligned NA12878's family with one pipeline.
@@ -62,8 +64,8 @@ NA12882 and NA12886 carry the Y of NA12889, their paternal grandfather.
 
 Across chrY, NA12878's 10 kb window profile correlates at r = 0.99 with
 NA12879's and 0.24-0.25 with each XY sample's. In the X-transposed region
-NA12879 shares 97.7% of NA12878's non-reference alleles and NA12882 about 20%,
-consistent with those reads coming from chrX.
+NA12879 shares 97.7% of NA12878's non-reference alleles and NA12882 and NA12886
+18-22%, consistent with those reads coming from chrX.
 
 ![Window-by-window comparison of NA12878 against XX and XY relatives, and X-allele sharing](../img/chry_similarity.png)
 
@@ -84,12 +86,10 @@ NA12878 has reads at only 8% of positions in the window, and is no closer to
 NA12882's Y than to NA12891's, so identity over covered positions does not
 indicate a Y.
 
-![Sources of NA12878's chrY reads, and MSY identity to NA12882](../img/chry_composite.png)
-
 ## Methods that separate XX from XY despite chrY-aligned reads
 
-- **Depth across the MSY.** Over chrY:13-20 Mb the XX samples have 0.003-0.004x
-  and every XY sample 0.35-0.50x
+- **Depth across the MSY.** Across its unique sequence the XX samples have
+  0.003-0.004x and the XY samples 0.35-0.50x
 - **PAR-masked analysis sets.** Masking PAR on chrY keeps PAR reads on chrX
   [(NCBI README)](https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/000/001/405/GCA_000001405.15_GRCh38/seqs_for_alignment_pipelines.ucsc_ids/README_analysis_sets.txt)
 - **MAPQ and region filters.** Excluding the X-transposed region and the

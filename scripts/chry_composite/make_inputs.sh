@@ -8,8 +8,8 @@
 #
 #   usage:  ./make_inputs.sh [workdir]        (default: ./work)
 #
-# Writes work/data/{windows.tsv,counts.tsv,cytoband_chrY.tsv,*.parwin.regions.bed.gz}
-# and the pileups analysis.py reads.
+# Writes work/data/{windows.tsv,windows_perbase.tsv,counts.tsv,cytoband_chrY.tsv,
+# *.parwin.regions.bed.gz} and the pileups analysis.py reads.
 
 set -euo pipefail
 WORK=${1:-work}
@@ -48,7 +48,7 @@ PY
   samtools faidx chrY.analysis.fa
 fi
 
-# chrX + chrY with PAR left in place, for the realignment in panel B
+# chrX + chrY with PAR left in place, for the PAR1 realignment below
 if [ ! -f XY.fa.bwt ]; then
   curl -sO https://hgdownload.soe.ucsc.edu/goldenPath/hg38/chromosomes/chrX.fa.gz
   { zcat chrX.fa.gz; zcat chrY.fa.gz; } | awk '{print toupper($0)}' \
@@ -133,10 +133,10 @@ with open('data/windows.tsv', 'w') as o:
         o.write('\t'.join(row) + '\n')
 PY
 
-# ---------------------------------------------------------------- panel B overlay
-# PAR is hard-masked on chrY in these BAMs, so the pale tracks come from pulling
-# each sample's chrX PAR1 reads and remapping them to a reference that keeps both
-# copies. Roughly half land on chrY, nearly all at MAPQ 0.
+# ---------------------------------------------------------------- PAR1 realignment
+# PAR is hard-masked on chrY in these BAMs, so the PAR1 tracks in the figures come
+# from pulling each sample's chrX PAR1 reads and remapping them to a reference
+# that keeps both copies. Roughly half land on chrY, nearly all at MAPQ 0.
 for s in NA12878_mother NA12882_son; do
   id=$([ "$s" = NA12878_mother ] && echo 2188 || echo 2212)
   [ -f "$s.par1.bam" ] || samtools view -b -@2 -o "$s.par1.bam" \
@@ -150,8 +150,24 @@ for s in NA12878_mother NA12882_son; do
   cp "$s.parwin.regions.bed.gz" "$DATA/"
 done
 
+# ---------------------------------------------------------------- 200 bp bins
+# Mean depth in 200 bp bins across three 100 kb windows, for chry_windows.R.
+printf 'sample\twindow\toffset_kb\tdepth\n' > "$DATA/windows_perbase.tsv"
+for s in NA12878_mother NA12882_son; do
+  for w in PAR1:chrY:1500001-1600000:par1.xy beta_satellite:chrY:11300001-11400000:chrY \
+           MSY:chrY:14000001-14100000:chrY; do
+    IFS=: read -r name chr range bam <<< "$w"
+    samtools depth -a -r "$chr:$range" "$s.$bam.bam" \
+      | awk -v s="$s" -v w="$name" -v start="${range%-*}" '
+          { t[int(($2 - start) / 200)] += $3 }
+          END { for (b = 0; b < 500; b++)
+                  printf "%s\t%s\t%.1f\t%.3f\n", s, w, (b + 0.5) * 0.2, t[b] / 200 }'
+  done
+done >> "$DATA/windows_perbase.tsv"
+
 # ---------------------------------------------------------------- pileups
-# analysis.py turns these into the counts quoted in panels C and D.
+# analysis.py turns these into the identity and allele-sharing counts in
+# docs/chrY.md.
 for s in NA12878_mother NA12879_daughter NA12882_son NA12886_son2 \
          NA12889_unrel_male NA12891_her_father; do
   samtools mpileup -f chrY.analysis.fa -r chrY:13000000-20000000 -q 0 -Q 20 -B \
@@ -164,4 +180,4 @@ for s in NA12878_mother NA12879_daughter NA12882_son NA12886_son2 \
             print $2"\t"$4"\t"alt}' > "$s.xtr.pile"
 done
 
-echo "data/ written — now: python3 analysis.py $WORK && Rscript chry_composite.R $DATA"
+echo "data/ written — now run chm13_realign.sh, analysis.py and the three R scripts"
