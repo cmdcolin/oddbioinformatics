@@ -189,6 +189,21 @@ A GENCODE CDS tagged `cds_start_NF` need not start with ATG or on a codon
 boundary, so translating from its first base without reading the phase gives the
 wrong protein [(GENCODE)](https://www.gencodegenes.org/pages/tags.html)
 
+### Some CDS features are not translated with the standard genetic code
+
+NCBI records that depart from the standard code say so in qualifiers on the
+CDS. Human GPX1 (NM_000581.4) has `transl_except=(pos:220..222,aa:Sec)`, an
+in-frame `TGA` that is read as selenocysteine instead of a stop. Every CDS in
+the human mitochondrial genome (NC_012920.1) has `transl_table=2`, and six also
+have `transl_except=(...,aa:TERM)`: the DNA ends in `T` or `TA`, and the stop
+codon `TAA` is completed by polyadenylation of the mRNA. The GFF3 version of
+the GPX1 record keeps the qualifier as a plain `transl_except` attribute. A tool
+that ignores it and translates with the standard code truncates GPX1 after
+residue 48 and reads the mitochondrial `TGA` codons, which code for tryptophan,
+as stops
+[(INSDC feature table)](https://www.insdc.org/submitting-standards/feature-table/)
+[(NCBI genetic codes)](https://www.ncbi.nlm.nih.gov/Taxonomy/Utils/wprintgc.cgi)
+
 ### Protein positions with and without the first methionine
 
 Sickle-cell Glu6Val is p.Glu7Val in HGVS, which counts the initiator methionine
