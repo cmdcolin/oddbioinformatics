@@ -66,13 +66,25 @@ gives 75% and 5%.
 
 ## Foreign DNA in NA12878's Platinum Pedigree Illumina data
 
-The Illumina BAM for NA12878 carries about 0.2-0.5% DNA from other people,
-including at least one male. That gives about 15% of NA12878's chrY reads,
-including most of those that stay on chrY at MAPQ >= 30. The Element, HiFi and
-ONT data for NA12878 in the same release, and other public runs, have 20- to
-50-fold less male-specific signal. `msy_runs.sh` and `analysis.py` reproduce the
-chrY and chr20 evidence
-[(GIAB HG001 data)](https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data/NA12878/).
+The Illumina BAM for NA12878 carries about 0.5% DNA from other people, including
+male DNA, which gives about 15% of its chrY reads:
+
+- **chrY.** Male-specific depth is 0.56% of NA12877's on Illumina. It is 20x
+  lower on Element, and the HiFi and ONT data have 0-1 reads
+- **chr20.** At sites where NA12878 and both parents are homozygous reference,
+  only the Illumina reads carry other people's alleles above the error rate
+- **Lanes.** The chrY reads are in all 20 lanes, at rates that differ by flow
+  cell (0.36-0.75%). That points to the sequencing runs, such as index hopping,
+  rather than the DNA sample, and argues against microchimerism
+
+![NA12878 chrY depth by dataset, chr20 foreign alleles, rate by lane, and a JBrowse view](../img/chry_foreign_dna.png)
+
+To be continued. Untested: whether other samples on the same flow cells are
+affected, a VerifyBamID2 estimate, the same check on CHM13-aligned BAMs, a
+DRAGEN-versus-bwa comparison on 1000 Genomes XX samples, and Y-lineage calls on
+the foreign reads. The scripts and tables are in
+[`scripts/chry_composite/foreign_dna`](../scripts/chry_composite/foreign_dna)
+[(Platinum Pedigree data)](https://github.com/Platinum-Pedigree-Consortium/Platinum-Pedigree-Datasets).
 
 ## How pipelines handle chrY in XX samples
 

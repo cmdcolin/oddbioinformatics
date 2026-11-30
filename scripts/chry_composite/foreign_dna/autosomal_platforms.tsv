@@ -1,0 +1,17 @@
+platform	class	alt_reads	depth
+Illumina	NA12877_het	35	19158
+Illumina	NA12877_homalt	11	4697
+Illumina	NA12889_only	9	9200
+Illumina	control	507	2214665
+Element	NA12877_het	1	41020
+Element	NA12877_homalt	0	10805
+Element	NA12889_only	2	19245
+Element	control	1216	5129719
+HiFi	NA12877_het	7	46214
+HiFi	NA12877_homalt	2	12078
+HiFi	NA12889_only	2	21393
+HiFi	control	3857	5571374
+HiFi Revio cell line	NA12877_het	2	16915
+HiFi Revio cell line	NA12877_homalt	0	4148
+HiFi Revio cell line	NA12889_only	2	8302
+HiFi Revio cell line	control	356	1995947
