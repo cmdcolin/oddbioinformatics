@@ -237,15 +237,26 @@ and b37 [(NCBI)](https://www.ncbi.nlm.nih.gov/nuccore/NC_012920)
 
 ### XX samples get reads aligned to chrY
 
-NA12878, an XX sample, has 150,120 reads aligned to GRCh38 chrY, which a sex
-check counting chrY reads or a variant caller run over every contig will pick
-up. The reference includes chrY whatever the sample's sex, and reads from chrX
-and from satellite arrays GRCh38 leaves unassembled on the acrocentric
-chromosomes land there; realigned to T2T-CHM13, 71% move off chrY. Pipelines
-infer sex from X heterozygosity (peddy, `plink --check-sex`) or male-specific
-depth, then align XX samples to a reference with chrY masked.
-[docs/chrY.md](docs/chrY.md) has the numbers and sources
-[(Webster et al. 2019)](https://academic.oup.com/gigascience/article/8/7/giz074/5530326)
+References include chrY whatever the sample's sex, so some reads from an XX
+sample align there; NA12878 has about 150,000 ([docs/chrY.md](docs/chrY.md)).
+Production pipelines infer sex from coverage ratios and X heterozygosity rather
+than from whether chrY has reads:
+
+- DRAGEN's ploidy estimator compares sex-chromosome to autosomal coverage and
+  calls XX when the chrY ratio is under 0.25
+  [(DRAGEN)](https://help.dragen.illumina.com/dragen-v4.4/product-guide/dragen-v4.4/dragen-dna-pipeline/ploidy-calling/ploidy-estimator.md)
+- gnomAD combines non-PAR chrX and chrY coverage, normalized to chr20, with a
+  chrX inbreeding coefficient
+  [(gnomAD v3)](https://gnomad.broadinstitute.org/news/2019-10-gnomad-v3-0)
+- peddy and `plink --check-sex` use X heterozygosity
+  [(peddy)](https://peddy.readthedocs.io/en/latest/output.html)
+  [(PLINK)](https://www.cog-genomics.org/plink/1.9/basic_stats#check_sex)
+
+XYalign masks chrY in the reference used for XX samples
+[(Webster et al. 2019)](https://academic.oup.com/gigascience/article/8/7/giz074/5530326),
+and DeepVariant calls chrX and chrY as haploid in XY samples given
+`--haploid_contigs`
+[(DeepVariant)](https://github.com/google/deepvariant/blob/r1.6/docs/deepvariant-haploid-support.md)
 
 ### STAR writes MAPQ 255 for uniquely mapped reads
 
