@@ -15,7 +15,7 @@ In software terms:
   every contig treats them as chrY evidence
 - **Why.** Most come from NA12878's own chrX and from satellite repeats that
   GRCh38 assembles on chrY but not on the acrocentric chromosomes. About 15%
-  come from male DNA in this particular sequencing run
+  come from foreign DNA in this particular Illumina dataset
 - **What pipelines do.** Infer sex from X heterozygosity or depth across the
   male-specific region (MSY), then use a sex-specific reference or haploid
   calling. See the last section
@@ -59,19 +59,19 @@ it with minimap2 (`chm13_realign.sh`):
 In total 71% move to chrX or an autosome, 19% stay on chrY at MAPQ < 30, where
 CHM13 still cannot tell the copies apart, and 3% are unmapped. 10,166 reads (7%)
 stay on chrY at MAPQ >= 30, 6,216 of them in the MSY. The next section traces
-most of them to male DNA in the sequencing run. NA12879, NA12878's XX daughter,
+most of them to foreign DNA in this dataset. NA12879, NA12878's XX daughter,
 gives 75% and 5%.
 
 ![chrY regions with reads in NA12878, their destinations on T2T-CHM13, and MSY depth by sample](../img/chry_composite.png)
 
-## Male DNA in NA12878's Platinum Pedigree run
+## Foreign DNA in NA12878's Platinum Pedigree Illumina data
 
-About 0.5% of the DNA in this sequencing run of NA12878 comes from a male. It
-gives about 15% of NA12878's chrY reads, including most of those that stay on
-chrY at MAPQ >= 30. Other public runs of NA12878 have up to 50-fold less.
-`msy_runs.sh` and `analysis.py` reproduce the evidence: male-specific depth
-across five runs, the predicted reads in other chrY regions, the alleles of
-NA12878's male relatives at chr20 sites, and the Y lineage of the reads
+The Illumina BAM for NA12878 carries about 0.2-0.5% DNA from other people,
+including at least one male. That gives about 15% of NA12878's chrY reads,
+including most of those that stay on chrY at MAPQ >= 30. The Element, HiFi and
+ONT data for NA12878 in the same release, and other public runs, have 20- to
+50-fold less male-specific signal. `msy_runs.sh` and `analysis.py` reproduce the
+chrY and chr20 evidence
 [(GIAB HG001 data)](https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/data/NA12878/).
 
 ## How pipelines handle chrY in XX samples
