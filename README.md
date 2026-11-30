@@ -285,14 +285,52 @@ gives unmapped reads their mate's position. A tool that counts records with a
 position as aligned, without checking flag 0x4, counts both
 [(SAM spec)](https://samtools.github.io/hts-specs/SAMv1.pdf)
 
+### Only the primary record is sure to hold the whole read
+
+The SAM spec recommends setting SEQ and QUAL of secondary alignments to `*` to
+save space, and minimap2 does so unless given `--secondary-seq`. bwa-mem and
+minimap2 also hard-clip supplementary alignments by default, so those records
+keep only the part of the read that aligned; `-Y` switches to soft clipping. A
+tool that takes the read sequence from a non-primary record gets `*` or a
+fragment [(SAM spec)](https://samtools.github.io/hts-specs/SAMv1.pdf)
+[(minimap2)](https://lh3.github.io/minimap2/minimap2.html)
+[(bwa)](https://github.com/lh3/bwa/blob/master/bwa.1)
+[(SV and SAM post)](https://cmdcolin.github.io/posts/2022-02-06-sv-sam/#what-are-secondary-alignmentsmulti-mappers)
+
+### TLEN has no agreed definition
+
+The SAM spec says there has been "no clear consensus on the definitions of the
+template mapped start and end", so TLEN, the template length used as the insert
+size of a read pair, is implementation-defined. Early versions of the spec
+measured it from 5′ end to 5′ end and later ones from the leftmost to the
+rightmost aligned base, so insert sizes from different tools are not directly
+comparable [(SAM spec)](https://samtools.github.io/hts-specs/SAMv1.pdf)
+[(SV and SAM post)](https://cmdcolin.github.io/posts/2022-02-06-sv-sam/#caveat-about-tlen)
+
+### The SA tag grows with the square of the number of pieces
+
+Each record of a split (chimeric) alignment carries an SA tag listing every
+other piece, so a read split into n pieces stores n(n−1) SA entries across its
+records. Long contigs or assembled chromosomes aligned to a reference genome can
+split many times, and their SA tags grow quadratically
+[(SAM tags spec)](https://samtools.github.io/hts-specs/SAMtags.pdf)
+[(SV and SAM post)](https://cmdcolin.github.io/posts/2022-02-06-sv-sam/#what-is-the-sa-tag)
+
 ## Sequencers
 
-### FASTQ has two quality offsets
+### FASTQ records are not always four lines
 
-Quality characters are Phred plus 33, or plus 64 in Illumina 1.3 to 1.7, and the
-offset has to be guessed from the characters. `@` is a valid Phred+33 quality,
-so a parser that splits records on lines starting with `@` breaks
-[(Cock et al. 2010)](https://doi.org/10.1093/nar/gkp1137)
+Nearly every tool, and every `split -l` or `head -n` one-liner, treats a FASTQ
+record as four lines. The format allows the sequence and the qualities to be
+wrapped over several lines, and some older tools write them that way. Because
+`@` and `+` are valid quality characters, a wrapped record can only be read by
+counting quality characters until they match the sequence length, which is
+what Biopython does
+[(Cock et al. 2010)](https://doi.org/10.1093/nar/gkp1137). A line-counting
+parser or splitter on wrapped input cuts records in the wrong place. Splitting
+on lines that start with `@` fails for the same reason. A footnote from the
+past: Illumina 1.3 to 1.7 files use Phred plus 64 instead of plus 33, so the
+offset had to be guessed from the characters.
 
 ## See also
 
