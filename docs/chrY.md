@@ -88,17 +88,19 @@ the foreign reads. The scripts and tables are in
 
 ## How pipelines handle chrY in XX samples
 
-- **Sex from coverage ratios.** DRAGEN's ploidy estimator compares
-  sex-chromosome to autosomal coverage and calls XX when the chrY ratio is under
-  0.25
+- **Sex from coverage ratios.** DRAGEN's ploidy estimator compares the coverage
+  of each sex chromosome with autosomal coverage, and calls XX when the
+  chrY-to-autosome ratio is under 0.25
   [(DRAGEN)](https://help.dragen.illumina.com/dragen-v4.4/product-guide/dragen-v4.4/dragen-dna-pipeline/ploidy-calling/ploidy-estimator.md).
-  gnomAD combines non-PAR chrX and chrY coverage, normalized to chr20, with a
-  chrX inbreeding coefficient
+  gnomAD combines chrX and chrY coverage outside the pseudoautosomal regions,
+  normalized to chr20 coverage, with an inbreeding coefficient computed from
+  chrX genotypes
   [(gnomAD v3)](https://gnomad.broadinstitute.org/news/2019-10-gnomad-v3-0)
 - **Sex from X heterozygosity.** peddy compares reported sex with genotypes on
-  the non-PAR X [(peddy)](https://peddy.readthedocs.io/en/latest/output.html).
-  `plink --check-sex` calls female below an X inbreeding coefficient of 0.2 and
-  male above 0.8, optionally adding chrY call counts
+  chrX outside the pseudoautosomal regions
+  [(peddy)](https://peddy.readthedocs.io/en/latest/output.html).
+  `plink --check-sex` calls female below a chrX inbreeding coefficient of 0.2
+  and male above 0.8, optionally adding chrY call counts
   [(PLINK 1.9)](https://www.cog-genomics.org/plink/1.9/basic_stats#check_sex)
   [(PLINK 2)](https://www.cog-genomics.org/plink/2.0/basic_stats#check_sex)
 - **Sex from MSY depth.** XYalign compares chromosome-wide depth and mapping

@@ -200,7 +200,7 @@ more, so check a paper's numbering before matching its variants to a database
 
 About 1.2 Mbp of GRCh38 is falsely duplicated, so reads from genes such as KCNE1
 and U2AF1 get MAPQ 0 and variant callers skip them. T2T-CHM13 fixes it, and
-FixItFelix and the GIAB references mask the false copies
+FixItFelix and the GIAB reference genomes mask the false copies
 [(Aganezov et al. 2022)](https://doi.org/10.1126/science.abl3533)
 [(Behera et al. 2023)](https://doi.org/10.1186/s13059-023-02863-7)
 
@@ -237,24 +237,27 @@ and b37 [(NCBI)](https://www.ncbi.nlm.nih.gov/nuccore/NC_012920)
 
 ### XX samples get reads aligned to chrY
 
-References include chrY whatever the sample's sex, so some reads from an XX
-sample align there; NA12878 has about 150,000 ([docs/chrY.md](docs/chrY.md)).
-Production pipelines infer sex from coverage ratios and X heterozygosity rather
-than from whether chrY has reads:
+Standard human reference genomes include chrY whatever the sample's sex, so an
+aligner places some reads from an XX sample on chrY; NA12878 has about 150,000
+([docs/chrY.md](docs/chrY.md)). Production pipelines infer sex from coverage
+ratios and X-chromosome heterozygosity rather than from whether chrY has any
+reads:
 
-- DRAGEN's ploidy estimator compares sex-chromosome to autosomal coverage and
-  calls XX when the chrY ratio is under 0.25
+- DRAGEN's ploidy estimator compares the coverage of each sex chromosome with
+  autosomal coverage, and calls XX when the chrY-to-autosome ratio is under 0.25
   [(DRAGEN)](https://help.dragen.illumina.com/dragen-v4.4/product-guide/dragen-v4.4/dragen-dna-pipeline/ploidy-calling/ploidy-estimator.md)
-- gnomAD combines non-PAR chrX and chrY coverage, normalized to chr20, with a
-  chrX inbreeding coefficient
+- gnomAD combines chrX and chrY coverage outside the pseudoautosomal regions,
+  normalized to chr20 coverage, with an inbreeding coefficient computed from
+  chrX genotypes
   [(gnomAD v3)](https://gnomad.broadinstitute.org/news/2019-10-gnomad-v3-0)
-- peddy and `plink --check-sex` use X heterozygosity
+- peddy and `plink --check-sex` use heterozygosity on chrX
   [(peddy)](https://peddy.readthedocs.io/en/latest/output.html)
   [(PLINK)](https://www.cog-genomics.org/plink/1.9/basic_stats#check_sex)
 
-XYalign masks chrY in the reference used for XX samples
+For variant calling, XYalign masks chrY in the reference genome used for XX
+samples
 [(Webster et al. 2019)](https://academic.oup.com/gigascience/article/8/7/giz074/5530326),
-and DeepVariant calls chrX and chrY as haploid in XY samples given
+and DeepVariant calls chrX and chrY as haploid in XY samples when given
 `--haploid_contigs`
 [(DeepVariant)](https://github.com/google/deepvariant/blob/r1.6/docs/deepvariant-haploid-support.md)
 
